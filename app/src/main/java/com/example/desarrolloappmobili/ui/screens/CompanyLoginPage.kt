@@ -1,0 +1,101 @@
+package com.example.desarrolloappmobili.ui.screens
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+@Composable
+fun CompanyLoginPage(onBack: () -> Unit) {
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+
+    BackgroundWrapper {
+        Box(modifier = Modifier.fillMaxWidth().padding(top = 40.dp, start = 16.dp)) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Regresar",
+                    modifier = Modifier.size(32.dp)
+                )
+            }
+        }
+
+        AppLogo(modifier = Modifier.size(120.dp))
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(
+            "<Nombre aplicación>",
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Medium
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(32.dp),
+            horizontalAlignment = Alignment.Start
+        ) {
+            Text("Correo electrónico", fontWeight = FontWeight.Bold)
+            OutlinedTextField(
+                value = email,
+                onValueChange = { email = it },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Ingrese su correo") }
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text("Contraseña", fontWeight = FontWeight.Bold)
+            OutlinedTextField(
+                value = password,
+                onValueChange = { password = it },
+                modifier = Modifier.fillMaxWidth(),
+                visualTransformation = PasswordVisualTransformation(),
+                placeholder = { Text("Ingrese su contraseña") }
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                "¿Has olvidado la contraseña?",
+                fontSize = 12.sp,
+                textDecoration = TextDecoration.Underline,
+                modifier = Modifier.clickable { /* Handle recovery */ }
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Button(
+                onClick = { /* Handle login */ },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(60.dp)
+            ) {
+                Text("Ingresar", fontSize = 20.sp)
+            }
+        }
+    }
+}

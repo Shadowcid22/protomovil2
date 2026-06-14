@@ -1,0 +1,60 @@
+package com.example.desarrolloappmobili
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.desarrolloappmobili.ui.screens.CompanyLoginPage
+import com.example.desarrolloappmobili.ui.screens.SelectionPage
+import com.example.desarrolloappmobili.ui.screens.StudentLoginPage
+import com.example.desarrolloappmobili.ui.theme.DesarrolloAppMobilITheme
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            DesarrolloAppMobilITheme {
+                AppNavigation()
+            }
+        }
+    }
+}
+
+enum class LoginScreen {
+    Selection,
+    StudentLogin,
+    CompanyLogin
+}
+
+@Composable
+fun AppNavigation() {
+    var currentScreen by remember { mutableStateOf(LoginScreen.Selection) }
+
+    when (currentScreen) {
+        LoginScreen.Selection -> SelectionPage(
+            onStudentClick = { currentScreen = LoginScreen.StudentLogin },
+            onCompanyClick = { currentScreen = LoginScreen.CompanyLogin }
+        )
+        LoginScreen.StudentLogin -> StudentLoginPage(
+            onBack = { currentScreen = LoginScreen.Selection }
+        )
+        LoginScreen.CompanyLogin -> CompanyLoginPage(
+            onBack = { currentScreen = LoginScreen.Selection }
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun GreetingPreview() {
+    DesarrolloAppMobilITheme {
+        AppNavigation()
+    }
+}
