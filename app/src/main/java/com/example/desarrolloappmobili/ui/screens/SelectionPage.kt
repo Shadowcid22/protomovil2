@@ -19,7 +19,7 @@ fun SelectionPage(onStudentClick: () -> Unit, onCompanyClick: () -> Unit) {
         AppLogo()
         Spacer(modifier = Modifier.height(20.dp))
         Text(
-            "Bienvenido/a",
+            "Practicas Profesionales",
             fontSize = 33.sp,
             fontWeight = FontWeight.Bold
         )

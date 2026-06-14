@@ -47,7 +47,7 @@ fun StudentLoginPage(onBack: () -> Unit) {
         AppLogo(modifier = Modifier.size(120.dp))
         Spacer(modifier = Modifier.height(10.dp))
         Text(
-            "<Nombre aplicación>",
+            "<Provisorio>",
             fontSize = 24.sp,
             fontWeight = FontWeight.Medium
         )
