@@ -88,14 +88,11 @@ fun CompanyLoginPage(onBack: () -> Unit) {
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            Button(
+            ButtonClass(
                 onClick = { /* Handle login */ },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(60.dp)
-            ) {
-                Text("Ingresar", fontSize = 20.sp)
-            }
+                modifier = Modifier,
+                Texto = "Ingresar")
+
         }
     }
 }

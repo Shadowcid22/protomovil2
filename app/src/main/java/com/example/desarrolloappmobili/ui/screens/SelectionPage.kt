@@ -29,10 +29,8 @@ fun SelectionPage(onStudentClick: () -> Unit, onCompanyClick: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(40.dp))
 
-        Button(modifier = Modifier.align(CenterHorizontally), onClick = onStudentClick)
-        {
-            Text("Soy Estudiante", fontSize = 22.sp)
-        }
+        ButtonClass(modifier = Modifier.align(CenterHorizontally), onClick = onStudentClick, Texto = "Soy Estudiante"
+        )
 
         Spacer(modifier = Modifier.height(10.dp))
 

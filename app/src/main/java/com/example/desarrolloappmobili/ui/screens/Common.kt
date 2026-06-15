@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -24,15 +25,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.desarrolloappmobili.R
+import com.example.desarrolloappmobili.ui.theme.Amarriloo
 import com.example.desarrolloappmobili.ui.theme.Azul
 
 @Composable
 fun BackgroundWrapper(content: @Composable ColumnScope.() -> Unit) {
     Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
 ,
-        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         content()
     }
@@ -53,11 +55,11 @@ fun ButtonClass(modifier: Modifier = Modifier,Texto : String,onClick: ()-> Unit)
     Button(
         onClick = onClick,
         modifier = Modifier
-            .fillMaxWidth()
-            .height(60.dp),
+            .height(60.dp)
+        ,
         colors = ButtonDefaults.buttonColors(
             containerColor = Azul,
-            contentColor = Color.White
+            contentColor = Amarriloo
         )
     ) {
         Text(text = Texto)
