@@ -1,5 +1,6 @@
 package com.example.desarrolloappmobili.ui.screens
 
+import android.R.attr.onClick
 import android.widget.Button
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
@@ -48,9 +49,9 @@ fun AppLogo(modifier: Modifier = Modifier) {
     )
 }
 @Composable
-fun ButtonClass(modifier: Modifier = Modifier,Texto : String){
+fun ButtonClass(modifier: Modifier = Modifier,Texto : String,onClick: ()-> Unit){
     Button(
-        onClick = {  },
+        onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
             .height(60.dp),

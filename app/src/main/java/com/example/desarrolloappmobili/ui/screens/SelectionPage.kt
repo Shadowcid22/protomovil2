@@ -37,6 +37,6 @@ fun SelectionPage(onStudentClick: () -> Unit, onCompanyClick: () -> Unit) {
         Spacer(modifier = Modifier.height(10.dp))
 
 
-        ButtonClass(modifier = Modifier,"Soy Empresario",onClick = {})
+        ButtonClass(modifier = Modifier, Texto = "Soy Empresario",onClick = onCompanyClick)
         }
 }
