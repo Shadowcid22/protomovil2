@@ -1,12 +1,16 @@
 package com.example.desarrolloappmobili.ui.screens
 
+import android.R.attr.onClick
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -25,28 +29,14 @@ fun SelectionPage(onStudentClick: () -> Unit, onCompanyClick: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(40.dp))
 
-        Button(
-            modifier = Modifier
-                .padding(vertical = 10.dp)
-                .size(300.dp, 70.dp),
-            onClick = onStudentClick
-        ) {
+        Button(modifier = Modifier.align(CenterHorizontally), onClick = onStudentClick)
+        {
             Text("Soy Estudiante", fontSize = 22.sp)
         }
 
-        Text(
-            "o",
-            fontSize = 20.sp,
-            modifier = Modifier.padding(vertical = 8.dp)
-        )
+        Spacer(modifier = Modifier.height(10.dp))
 
-        Button(
-            modifier = Modifier
-                .padding(vertical = 10.dp)
-                .size(300.dp, 70.dp),
-            onClick = onCompanyClick
-        ) {
-            Text("Soy Empresario", fontSize = 22.sp)
+
+        ButtonClass(modifier = Modifier,"Soy Empresario",onClick = {})
         }
-    }
 }

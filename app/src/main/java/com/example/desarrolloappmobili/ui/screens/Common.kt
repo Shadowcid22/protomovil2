@@ -1,30 +1,36 @@
 package com.example.desarrolloappmobili.ui.screens
 
+import android.widget.Button
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.paint
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.desarrolloappmobili.R
+import com.example.desarrolloappmobili.ui.theme.Azul
 
 @Composable
 fun BackgroundWrapper(content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .paint(
-                painter = painterResource(id = R.drawable.fondo_login),
-                contentScale = ContentScale.Crop
-            ),
+,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         content()
@@ -37,7 +43,22 @@ fun AppLogo(modifier: Modifier = Modifier) {
         painter = painterResource(id = R.drawable.logo2),
         contentDescription = "App Logo",
         modifier = modifier
-            .size(150.dp)
+            .size(200.dp)
             .clip(CircleShape)
     )
+}
+@Composable
+fun ButtonClass(modifier: Modifier = Modifier,Texto : String){
+    Button(
+        onClick = {  },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(60.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Azul,
+            contentColor = Color.White
+        )
+    ) {
+        Text(text = Texto)
+    }
 }
