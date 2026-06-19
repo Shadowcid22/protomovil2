@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun CompanyLoginPage(onBack: () -> Unit) {
+fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
@@ -96,7 +96,7 @@ fun CompanyLoginPage(onBack: () -> Unit) {
             Spacer(modifier = Modifier.height(32.dp))
 
             ButtonClass(
-                onClick = { /* Handle login */ },
+                onClick = { onLoginsuccess() },
                 modifier = Modifier,
                 Texto = "Ingresar")
 

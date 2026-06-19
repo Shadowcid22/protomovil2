@@ -10,8 +10,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.desarrolloappmobili.ui.screens.CompanyHomePage
 import com.example.desarrolloappmobili.ui.screens.CompanyLoginPage
 import com.example.desarrolloappmobili.ui.screens.SelectionPage
+import com.example.desarrolloappmobili.ui.screens.StudentHomePage
 import com.example.desarrolloappmobili.ui.screens.StudentLoginPage
 import com.example.desarrolloappmobili.ui.theme.DesarrolloAppMobilITheme
 
@@ -30,7 +32,9 @@ class MainActivity : ComponentActivity() {
 enum class LoginScreen {
     Selection,
     StudentLogin,
-    CompanyLogin
+    CompanyLogin,
+    StudentHome,
+    CompanyHome
 }
 
 @Composable
@@ -43,10 +47,20 @@ fun AppNavigation() {
             onCompanyClick = { currentScreen = LoginScreen.CompanyLogin }
         )
         LoginScreen.StudentLogin -> StudentLoginPage(
-            onBack = { currentScreen = LoginScreen.Selection }
+            onBack = { currentScreen = LoginScreen.Selection },
+            onLoginsuccess = { currentScreen = LoginScreen.StudentHome }
         )
         LoginScreen.CompanyLogin -> CompanyLoginPage(
-            onBack = { currentScreen = LoginScreen.Selection }
+            onBack = { currentScreen = LoginScreen.Selection },
+            onLoginsuccess = { currentScreen = LoginScreen.CompanyHome }
+        )
+
+        LoginScreen.StudentHome -> StudentHomePage(
+            onLogout = { currentScreen = LoginScreen.Selection }
+        )
+
+        LoginScreen.CompanyHome -> CompanyHomePage(
+            onLogout = { currentScreen = LoginScreen.Selection }
         )
     }
 }

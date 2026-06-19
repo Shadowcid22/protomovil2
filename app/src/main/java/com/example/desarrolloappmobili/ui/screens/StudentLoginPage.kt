@@ -32,10 +32,8 @@ import androidx.compose.material3.TextButton
 import com.example.desarrolloappmobili.ui.screens.BackgroundWrapper
 import com.example.desarrolloappmobili.ui.screens.AppLogo
 import com.example.desarrolloappmobili.ui.screens.ButtonClass
-import com.example.desarrolloappmobili.ui.theme.Azul
-
 @Composable
-fun StudentLoginPage(onBack: () -> Unit) {
+fun StudentLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
     var rut by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var showAgeWarning by remember { mutableStateOf(true) }
@@ -50,9 +48,10 @@ fun StudentLoginPage(onBack: () -> Unit) {
                 Text(text = "Para utilizar esta aplicación y postular a prácticas, debe ser mayor de edad")
             },
             confirmButton = {
-                TextButton(onClick = { showAgeWarning = false }) {
-                    Text("Entendido", color = Azul)
-                }
+                ButtonClass(
+                    onClick = { showAgeWarning = false },
+                    Texto = "Entendido"
+                )
             }
         )
     }
@@ -120,7 +119,7 @@ fun StudentLoginPage(onBack: () -> Unit) {
             Spacer(modifier = Modifier.height(32.dp))
 
             ButtonClass(
-                onClick = { /* Handle login */ },
+                onClick = {onLoginsuccess()},
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(60.dp),
