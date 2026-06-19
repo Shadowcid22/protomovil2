@@ -47,7 +47,7 @@ fun StudentLoginPage(onBack: () -> Unit) {
                 Text(text = "Aviso de Edad", fontWeight = FontWeight.Bold)
             },
             text = {
-                Text(text = "Para utilizar esta aplicación y postular a prácticas, debes tener 16 años o más.")
+                Text(text = "Para utilizar esta aplicación y postular a prácticas, debe ser mayor de edad")
             },
             confirmButton = {
                 TextButton(onClick = { showAgeWarning = false }) {
