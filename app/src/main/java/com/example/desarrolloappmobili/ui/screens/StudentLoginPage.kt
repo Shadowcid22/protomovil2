@@ -27,11 +27,35 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import com.example.desarrolloappmobili.ui.screens.BackgroundWrapper
+import com.example.desarrolloappmobili.ui.screens.AppLogo
+import com.example.desarrolloappmobili.ui.screens.ButtonClass
+import com.example.desarrolloappmobili.ui.theme.Azul
 
 @Composable
 fun StudentLoginPage(onBack: () -> Unit) {
     var rut by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var showAgeWarning by remember { mutableStateOf(true) }
+
+    if (showAgeWarning) {
+        AlertDialog(
+            onDismissRequest = { showAgeWarning = false }, // Se cierra si tocan fuera
+            title = {
+                Text(text = "Aviso de Edad", fontWeight = FontWeight.Bold)
+            },
+            text = {
+                Text(text = "Para utilizar esta aplicación y postular a prácticas, debes tener 16 años o más.")
+            },
+            confirmButton = {
+                TextButton(onClick = { showAgeWarning = false }) {
+                    Text("Entendido", color = Azul)
+                }
+            }
+        )
+    }
 
     BackgroundWrapper {
         Box(modifier = Modifier.fillMaxWidth().padding(top = 40.dp, start = 16.dp)) {
