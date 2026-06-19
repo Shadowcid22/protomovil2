@@ -58,3 +58,10 @@ fun GreetingPreview() {
         AppNavigation()
     }
 }
+
+@Preview(showBackground = true)
+@Composable
+fun StudentLoginpage(){
+    DesarrolloAppMobilITheme() {
+    StudentLoginpage()
+}}

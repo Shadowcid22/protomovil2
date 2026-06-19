@@ -1,5 +1,7 @@
 package com.example.desarrolloappmobili.ui.screens
 
+import android.R.attr.onClick
+import android.R.attr.password
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,13 +51,17 @@ fun StudentLoginPage(onBack: () -> Unit) {
             text = {
                 Text(text = "Para utilizar esta aplicación y postular a prácticas, debe ser mayor de edad")
             },
+
             confirmButton = {
-                TextButton(onClick = { showAgeWarning = false }) {
-                    Text("Entendido", color = Azul)
-                }
-            }
-        )
+                ButtonClass(
+                    modifier = Modifier,
+                    Texto = "Entendido",
+                    onClick = { showAgeWarning = false })
+            },)
     }
+
+
+
 
     BackgroundWrapper {
         Box(modifier = Modifier.fillMaxWidth().padding(top = 40.dp, start = 16.dp)) {
