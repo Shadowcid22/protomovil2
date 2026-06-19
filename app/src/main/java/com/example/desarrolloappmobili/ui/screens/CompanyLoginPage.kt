@@ -86,6 +86,13 @@ fun CompanyLoginPage(onBack: () -> Unit) {
                 modifier = Modifier.clickable { /* Handle recovery */ }
             )
 
+            Text(
+                "Registrarse",
+                fontSize = 12.sp,
+                textDecoration = TextDecoration.Underline,
+                modifier = Modifier.clickable { /* Handle register */ }
+            )
+
             Spacer(modifier = Modifier.height(32.dp))
 
             ButtonClass(

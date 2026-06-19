@@ -42,7 +42,7 @@ fun StudentLoginPage(onBack: () -> Unit) {
 
     if (showAgeWarning) {
         AlertDialog(
-            onDismissRequest = { showAgeWarning = false }, // Se cierra si tocan fuera
+            onDismissRequest = { showAgeWarning = false }, // Se cierra el warning si tocan fuera
             title = {
                 Text(text = "Aviso de Edad", fontWeight = FontWeight.Bold)
             },
@@ -108,6 +108,13 @@ fun StudentLoginPage(onBack: () -> Unit) {
                 fontSize = 12.sp,
                 textDecoration = TextDecoration.Underline,
                 modifier = Modifier.clickable { /* Handle recovery */ }
+            )
+
+            Text(
+                "Registrarse",
+                fontSize = 12.sp,
+                textDecoration = TextDecoration.Underline,
+                modifier = Modifier.clickable { /* Handle register */ }
             )
 
             Spacer(modifier = Modifier.height(32.dp))
