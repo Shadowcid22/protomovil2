@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
+import com.example.desarrolloappmobili.ui.theme.Amarriloo
 @Composable
 fun SelectionPage(onStudentClick: () -> Unit, onCompanyClick: () -> Unit) {
     BackgroundWrapper {
@@ -25,7 +25,8 @@ fun SelectionPage(onStudentClick: () -> Unit, onCompanyClick: () -> Unit) {
         Text(
             "Practicas Profesionales",
             fontSize = 33.sp,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            //font = Amarriloo
         )
         Spacer(modifier = Modifier.height(40.dp))
 

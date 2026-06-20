@@ -29,7 +29,9 @@ import androidx.compose.ui.unit.sp
 import com.example.desarrolloappmobili.R
 import com.example.desarrolloappmobili.ui.theme.Amarriloo
 import com.example.desarrolloappmobili.ui.theme.Azul
-
+import com.example.desarrolloappmobili.ui.theme.Amarriloo2
+import com.example.desarrolloappmobili.ui.theme.Cielito
+import com.example.desarrolloappmobili.ui.theme.Negro_Hater
 @Composable
 fun BackgroundWrapper(content: @Composable ColumnScope.() -> Unit) {
     Column(
@@ -38,7 +40,7 @@ fun BackgroundWrapper(content: @Composable ColumnScope.() -> Unit) {
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(Amarriloo, Azul)
+                    colors = listOf(Cielito, Negro_Hater)
                 )
             ),
     ) {
@@ -66,6 +68,22 @@ fun ButtonClass(modifier: Modifier = Modifier,Texto : String,onClick: ()-> Unit)
         colors = ButtonDefaults.buttonColors(
             containerColor = Azul,
             contentColor = Amarriloo
+        )
+    ) {
+        Text(text = Texto)
+    }
+}
+
+@Composable
+fun ButtonClass2(modifier: Modifier = Modifier,Texto : String,onClick: ()-> Unit){
+    Button(
+        onClick = onClick,
+        modifier = Modifier
+            .height(60.dp)
+        ,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Amarriloo2,
+            contentColor = Azul
         )
     ) {
         Text(text = Texto)
