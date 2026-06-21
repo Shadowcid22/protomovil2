@@ -40,7 +40,7 @@ fun BackgroundWrapper(content: @Composable ColumnScope.() -> Unit) {
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(Cielito, Negro_Hater)
+                    colors = listOf(Negro_Hater,Cielito )
                 )
             ),
     ) {

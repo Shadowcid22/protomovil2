@@ -32,6 +32,7 @@ import androidx.compose.material3.TextButton
 import com.example.desarrolloappmobili.ui.screens.BackgroundWrapper
 import com.example.desarrolloappmobili.ui.screens.AppLogo
 import com.example.desarrolloappmobili.ui.screens.ButtonClass
+import com.example.desarrolloappmobili.ui.theme.Amarriloo
 @Composable
 fun StudentLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
     var rut by remember { mutableStateOf("") }
@@ -60,6 +61,7 @@ fun StudentLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
         Box(modifier = Modifier.fillMaxWidth().padding(top = 40.dp, start = 16.dp)) {
             IconButton(onClick = onBack) {
                 Icon(
+                    tint = Amarriloo,
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Regresar",
                     modifier = Modifier.size(32.dp)
@@ -70,9 +72,10 @@ fun StudentLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
         AppLogo(modifier = Modifier.size(120.dp))
         Spacer(modifier = Modifier.height(10.dp))
         Text(
-            "<Provisorio>",
+            "Bienvenido/a",
             fontSize = 24.sp,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
+            color = Amarriloo
         )
 
         Column(
@@ -81,17 +84,17 @@ fun StudentLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
                 .padding(32.dp),
             horizontalAlignment = Alignment.Start
         ) {
-            Text("RUT", fontWeight = FontWeight.Bold)
+            Text("RUT", fontWeight = FontWeight.Bold, color = Amarriloo)
             OutlinedTextField(
                 value = rut,
                 onValueChange = { rut = it },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Ingrese su RUT") }
+                placeholder = { Text("Ingrese su RUT")}
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text("Contraseña", fontWeight = FontWeight.Bold)
+            Text("Contraseña", fontWeight = FontWeight.Bold, color = Amarriloo)
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
@@ -104,6 +107,7 @@ fun StudentLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
 
             Text(
                 "¿Has olvidado la contraseña?",
+                color = Amarriloo,
                 fontSize = 12.sp,
                 textDecoration = TextDecoration.Underline,
                 modifier = Modifier.clickable { /* Handle recovery */ }
@@ -111,6 +115,7 @@ fun StudentLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
 
             Text(
                 "Registrarse",
+                color = Amarriloo,
                 fontSize = 12.sp,
                 textDecoration = TextDecoration.Underline,
                 modifier = Modifier.clickable { /* Handle register */ }

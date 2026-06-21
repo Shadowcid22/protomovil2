@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -26,7 +27,7 @@ fun SelectionPage(onStudentClick: () -> Unit, onCompanyClick: () -> Unit) {
             "Practicas Profesionales",
             fontSize = 33.sp,
             fontWeight = FontWeight.Bold,
-            //font = Amarriloo
+            color = Amarriloo
         )
         Spacer(modifier = Modifier.height(40.dp))
 

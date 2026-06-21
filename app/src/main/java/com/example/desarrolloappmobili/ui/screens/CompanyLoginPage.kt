@@ -27,6 +27,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.desarrolloappmobili.ui.theme.Amarriloo
 
 @Composable
 fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
@@ -37,6 +38,7 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
         Box(modifier = Modifier.fillMaxWidth().padding(top = 40.dp, start = 16.dp)) {
             IconButton(onClick = onBack) {
                 Icon(
+                    tint = Amarriloo,
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Regresar",
                     modifier = Modifier.size(32.dp)
@@ -47,9 +49,10 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
         AppLogo(modifier = Modifier.size(120.dp))
         Spacer(modifier = Modifier.height(10.dp))
         Text(
-            "<Provisorio>",
+            "Bienvenido/a",
             fontSize = 24.sp,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
+            color = Amarriloo
         )
 
         Column(
@@ -58,7 +61,7 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
                 .padding(32.dp),
             horizontalAlignment = Alignment.Start
         ) {
-            Text("Correo electrónico", fontWeight = FontWeight.Bold)
+            Text("Correo electrónico", fontWeight = FontWeight.Bold, color = Amarriloo)
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
@@ -68,7 +71,7 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text("Contraseña", fontWeight = FontWeight.Bold)
+            Text("Contraseña", fontWeight = FontWeight.Bold, color = Amarriloo)
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
@@ -81,6 +84,7 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
 
             Text(
                 "¿Has olvidado la contraseña?",
+                color = Amarriloo,
                 fontSize = 12.sp,
                 textDecoration = TextDecoration.Underline,
                 modifier = Modifier.clickable { /* Handle recovery */ }
@@ -88,6 +92,7 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
 
             Text(
                 "Registrarse",
+                color = Amarriloo,
                 fontSize = 12.sp,
                 textDecoration = TextDecoration.Underline,
                 modifier = Modifier.clickable { /* Handle register */ }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -142,13 +143,16 @@ fun TopHeader(onLogout: () -> Unit) {
             }
         }
 
-        // Botones de Acción (Ajustes y Notificaciones)
-        Column {
-            IconButton(onClick = { /* TODO */ }) {
-                Icon(Icons.Default.Settings, contentDescription = "Configuración", tint = Color.Black, modifier = Modifier.size(32.dp))
+        // Botones de Acción (Ajustes, Notificaciones y Cerrar Sesión)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { /* TODO: Ajustes */ }) {
+                Icon(Icons.Default.Settings, contentDescription = "Configuración", tint = Amarriloo, modifier = Modifier.size(32.dp))
+            }
+            IconButton(onClick = { /* TODO: Ver Notificaciones */ }) {
+                Icon(Icons.Default.Notifications, contentDescription = "Notificaciones", tint = Amarriloo, modifier = Modifier.size(32.dp))
             }
             IconButton(onClick = onLogout) {
-                Icon(Icons.Default.Notifications, contentDescription = "Notificaciones", tint = Color.Black, modifier = Modifier.size(32.dp))
+                Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Cerrar Sesión", tint = Amarriloo, modifier = Modifier.size(32.dp))
             }
         }
     }
@@ -165,7 +169,7 @@ fun SearchBarWithFilter(
         modifier = Modifier.fillMaxWidth()
     ) {
         IconButton(onClick = { /* Go Back */ }) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.Black)
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Amarriloo)
         }
 
         OutlinedTextField(
