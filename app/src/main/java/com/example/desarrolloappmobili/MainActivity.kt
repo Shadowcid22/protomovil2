@@ -16,6 +16,7 @@ import com.example.desarrolloappmobili.ui.screens.CompanyLoginPage
 import com.example.desarrolloappmobili.ui.screens.SelectionPage
 import com.example.desarrolloappmobili.ui.screens.StudentHomePage
 import com.example.desarrolloappmobili.ui.screens.StudentLoginPage
+import com.example.desarrolloappmobili.ui.screens.StudentNotificationsPage
 import com.example.desarrolloappmobili.ui.screens.StudentSettingsPage
 import com.example.desarrolloappmobili.ui.theme.DesarrolloAppMobilITheme
 
@@ -37,7 +38,8 @@ enum class LoginScreen {
     CompanyLogin,
     StudentHome,
     CompanyHome,
-    StudentSettings
+    StudentSettings,
+    StudentNotifications
 }
 
 @Composable
@@ -60,10 +62,15 @@ fun AppNavigation() {
 
         LoginScreen.StudentHome -> StudentHomePage(
             onLogout = { currentScreen = LoginScreen.Selection },
-            onSettingsClick = { currentScreen = LoginScreen.StudentSettings }
+            onSettingsClick = { currentScreen = LoginScreen.StudentSettings },
+            onNotificationsClick = { currentScreen = LoginScreen.StudentNotifications }
         )
 
         LoginScreen.StudentSettings -> StudentSettingsPage(
+            onBack = { currentScreen = LoginScreen.StudentHome }
+        )
+
+        LoginScreen.StudentNotifications -> StudentNotificationsPage(
             onBack = { currentScreen = LoginScreen.StudentHome }
         )
 

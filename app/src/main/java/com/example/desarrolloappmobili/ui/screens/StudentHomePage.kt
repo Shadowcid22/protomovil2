@@ -38,7 +38,11 @@ data class InternshipOffer(
 )
 
 @Composable
-fun StudentHomePage(onLogout: () -> Unit, onSettingsClick: () -> Unit) {
+fun StudentHomePage(
+    onLogout: () -> Unit,
+    onSettingsClick: () -> Unit,
+    onNotificationsClick: () -> Unit
+) {
     var showFilter by remember { mutableStateOf(false) }
     var showSuccessDialog by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
@@ -57,7 +61,7 @@ fun StudentHomePage(onLogout: () -> Unit, onSettingsClick: () -> Unit) {
                     .padding(16.dp)
             ) {
                 // 1. Header (Perfil, Configuración, Notificaciones)
-                TopHeader(onLogout, onSettingsClick)
+                TopHeader(onLogout, onSettingsClick, onNotificationsClick)
 
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -98,7 +102,11 @@ fun StudentHomePage(onLogout: () -> Unit, onSettingsClick: () -> Unit) {
 }
 
 @Composable
-fun TopHeader(onLogout: () -> Unit, onSettingsClick: () -> Unit) {
+fun TopHeader(
+    onLogout: () -> Unit,
+    onSettingsClick: () -> Unit,
+    onNotificationsClick: () -> Unit
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -148,7 +156,7 @@ fun TopHeader(onLogout: () -> Unit, onSettingsClick: () -> Unit) {
             IconButton(onClick = onSettingsClick) {
                 Icon(Icons.Default.Settings, contentDescription = "Configuración", tint = Amarriloo, modifier = Modifier.size(32.dp))
             }
-            IconButton(onClick = { /* TODO: Ver Notificaciones */ }) {
+            IconButton(onClick = onNotificationsClick) {
                 Icon(Icons.Default.Notifications, contentDescription = "Notificaciones", tint = Amarriloo, modifier = Modifier.size(32.dp))
             }
             IconButton(onClick = onLogout) {
