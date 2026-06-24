@@ -12,10 +12,12 @@ val Pink40 = Color(0xFF7D5260)
 
 //colores personalizados incorporados
 val Azul = Color(0xFF01304d)
-val Amarriloo = Color(0xFFc5964f)
-val Amarriloo2 = Color(0xFFc5964f)
-val AzulInformacion = Color(0xFF5D9CEC)
-val VerdePostular = Color(0xFF4EFF54)
+val Amarriloo = Color(0xfffdda81)
 val NaranjaTimer = Color(0xFFFFB74D)
-val Cielito = Color(0xFF000550)
-val Negro_Hater = Color(0xFF1A1A1A)
+val Cielito = Color(0xff0065fc)
+val Negro_Hater = Color(0xff0b0b0f)
+
+// Colores extraídos del logo para mayor brillo y elegancia
+val AzulLogo = Color(0xFF005C78)
+val BlancoEstelar = Color(0xFFF9F9F9)
+val AzulProfundo = Color(0xFF011627)

@@ -38,7 +38,7 @@ data class InternshipOffer(
 )
 
 @Composable
-fun StudentHomePage(onLogout: () -> Unit) {
+fun StudentHomePage(onLogout: () -> Unit, onSettingsClick: () -> Unit) {
     var showFilter by remember { mutableStateOf(false) }
     var showSuccessDialog by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
@@ -57,7 +57,7 @@ fun StudentHomePage(onLogout: () -> Unit) {
                     .padding(16.dp)
             ) {
                 // 1. Header (Perfil, Configuración, Notificaciones)
-                TopHeader(onLogout)
+                TopHeader(onLogout, onSettingsClick)
 
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -98,7 +98,7 @@ fun StudentHomePage(onLogout: () -> Unit) {
 }
 
 @Composable
-fun TopHeader(onLogout: () -> Unit) {
+fun TopHeader(onLogout: () -> Unit, onSettingsClick: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -145,7 +145,7 @@ fun TopHeader(onLogout: () -> Unit) {
 
         // Botones de Acción (Ajustes, Notificaciones y Cerrar Sesión)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { /* TODO: Ajustes */ }) {
+            IconButton(onClick = onSettingsClick) {
                 Icon(Icons.Default.Settings, contentDescription = "Configuración", tint = Amarriloo, modifier = Modifier.size(32.dp))
             }
             IconButton(onClick = { /* TODO: Ver Notificaciones */ }) {
@@ -336,29 +336,39 @@ fun SuccessPostulationDialog(onDismiss: () -> Unit) {
         confirmButton = {
             Button(
                 onClick = onDismiss,
-                colors = ButtonDefaults.buttonColors(containerColor = VerdePostular),
-                border = BorderStroke(1.dp, Color.Black),
-                modifier = Modifier.fillMaxWidth()
+                colors = ButtonDefaults.buttonColors(containerColor = AzulLogo, contentColor = Amarriloo),
+                border = BorderStroke(1.dp, Amarriloo),
+                modifier = Modifier.fillMaxWidth().height(50.dp),
+                shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Ok", color = Color.Black)
+                Text("Ok", color = Amarriloo, fontWeight = FontWeight.Bold)
             }
         },
         icon = {
             Icon(
                 Icons.Default.CheckCircle,
                 contentDescription = null,
-                tint = VerdePostular,
-                modifier = Modifier.size(64.dp)
+                tint = AzulLogo,
+                modifier = Modifier.size(80.dp)
             )
         },
         title = {
             Text(
-                text = "Pronto recibirás noticias sobre tu postulación, recuerda estar atento a tu correo.",
-                fontSize = 14.sp,
-                lineHeight = 20.sp
+                text = "¡Postulación Exitosa!",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = AzulProfundo
             )
         },
-        containerColor = Color(0xFFF0FDF4), // Verde muy clarito
-        shape = RoundedCornerShape(16.dp)
+        text = {
+            Text(
+                text = "Pronto recibirás noticias sobre tu postulación, recuerda estar atento a tu correo.",
+                fontSize = 16.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                color = Color.DarkGray
+            )
+        },
+        containerColor = Color.White,
+        shape = RoundedCornerShape(24.dp)
     )
 }
