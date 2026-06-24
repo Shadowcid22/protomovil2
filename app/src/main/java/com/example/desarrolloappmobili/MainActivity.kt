@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -82,7 +83,8 @@ fun GreetingPreview() {
 
 @Preview(showBackground = true)
 @Composable
-fun StudentLoginpage(){
-    DesarrolloAppMobilITheme() {
-    StudentLoginpage()
-}}
+fun StudentLoginpagePreview(){
+    DesarrolloAppMobilITheme {
+        StudentLoginPage(onBack = {}, onLoginsuccess = {})
+    }
+}

@@ -6,6 +6,7 @@ plugins {
 android {
     namespace = "com.example.desarrolloappmobili"
     compileSdk = 37
+    buildToolsVersion = "37.0.0"
 
     defaultConfig {
         applicationId = "com.example.desarrolloappmobili"
