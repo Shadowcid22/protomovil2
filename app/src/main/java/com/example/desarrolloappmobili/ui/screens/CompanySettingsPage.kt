@@ -1,0 +1,110 @@
+package com.example.desarrolloappmobili.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.desarrolloappmobili.ui.theme.Amarriloo
+
+@Composable
+fun CompanySettingsPage(onBack: () -> Unit) {
+    BackgroundWrapper {
+        // Barra superior con botón volver
+        Box(modifier = Modifier.fillMaxWidth().padding(top = 40.dp, start = 16.dp)) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Regresar",
+                    tint = Amarriloo,
+                    modifier = Modifier.size(32.dp)
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Avatar del usuario empresa
+            Box(
+                modifier = Modifier
+                    .size(120.dp)
+                    .clip(CircleShape)
+                    .background(Color.DarkGray)
+                    .border(3.dp, Color.Black, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Business,
+                    contentDescription = "Perfil Empresa",
+                    tint = Color.White,
+                    modifier = Modifier.size(80.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Text(
+                text = "¡Hola <NombreUsuario>!",
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color.White
+            )
+
+            Spacer(modifier = Modifier.height(40.dp))
+
+            // Botones de configuración
+            SettingsButton(
+                icon = Icons.Default.VerifiedUser,
+                text = "Verificación institucional",
+                onClick = { /* TODO: Lógica verificación */ }
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            SettingsButton(
+                icon = Icons.Default.Info,
+                text = "Más información",
+                onClick = { /* TODO: Lógica info */ }
+            )
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            // Información inferior
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(bottom = 40.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(text = "Empresa:", color = Color.White, fontSize = 14.sp)
+                    Text(text = "<NombreEmpresa>", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(text = "Verificación:", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
+                    Text(text = "No definido", color = Color.Cyan, fontSize = 12.sp)
+                }
+            }
+        }
+    }
+}

@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.desarrolloappmobili.ui.screens.CompanyHomePage
 import com.example.desarrolloappmobili.ui.screens.CompanyLoginPage
+import com.example.desarrolloappmobili.ui.screens.CompanySettingsPage
 import com.example.desarrolloappmobili.ui.screens.SelectionPage
 import com.example.desarrolloappmobili.ui.screens.StudentHomePage
 import com.example.desarrolloappmobili.ui.screens.StudentLoginPage
@@ -39,7 +40,8 @@ enum class LoginScreen {
     StudentHome,
     CompanyHome,
     StudentSettings,
-    StudentNotifications
+    StudentNotifications,
+    CompanySettings
 }
 
 @Composable
@@ -75,7 +77,13 @@ fun AppNavigation() {
         )
 
         LoginScreen.CompanyHome -> CompanyHomePage(
-            onLogout = { currentScreen = LoginScreen.Selection }
+            onLogout = { currentScreen = LoginScreen.Selection },
+            onSettingsClick = { currentScreen = LoginScreen.CompanySettings },
+            onNotificationsClick = { /* TODO */ }
+        )
+
+        LoginScreen.CompanySettings -> CompanySettingsPage(
+            onBack = { currentScreen = LoginScreen.CompanyHome }
         )
     }
 }

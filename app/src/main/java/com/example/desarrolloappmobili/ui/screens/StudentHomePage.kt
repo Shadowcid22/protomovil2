@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.desarrolloappmobili.R
 import com.example.desarrolloappmobili.ui.theme.*
-import com.example.desarrolloappmobili.ui.screens.ButtonClass
 
 // Data class para simular las ofertas
 data class InternshipOffer(
@@ -204,52 +203,6 @@ fun PostulationQuestionsDialog(offer: InternshipOffer, onFinish: () -> Unit, onD
             TextButton(onClick = onDismiss) {
                 Text("Cancelar", color = textColor)
             }
-        },
-        containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(24.dp)
-    )
-}
-
-@Composable
-fun LogoutConfirmationDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            Button(
-                onClick = onConfirm,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(
-                    "Cerrar Sesión",
-                    fontWeight = FontWeight.Bold,
-                    color = if (isSystemInDarkTheme()) Color.White else Color.Black
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(
-                    "Cancelar",
-                    color = if (isSystemInDarkTheme()) Color.White else Color.Black
-                )
-            }
-        },
-        title = {
-            Text(
-                text = "Cerrar Sesión",
-                fontWeight = FontWeight.Bold,
-                color = if (isSystemInDarkTheme()) Color.White else Color.Black
-            )
-        },
-        text = {
-            Text(
-                text = "¿Estás seguro de que deseas cerrar sesión?",
-                color = if (isSystemInDarkTheme()) Color.White else Color.Black
-            )
         },
         containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(24.dp)
