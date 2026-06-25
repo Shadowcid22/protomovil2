@@ -107,14 +107,6 @@ fun StudentSettingsPage(onBack: () -> Unit) {
             Spacer(modifier = Modifier.height(16.dp))
 
             SettingsButton(
-                icon = Icons.Default.Brightness4,
-                text = "Elegir tema",
-                onClick = { /* TODO: Lógica de tema */ }
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            SettingsButton(
                 icon = Icons.Default.Info,
                 text = "Más información",
                 onClick = { /* TODO: Lógica info */ }

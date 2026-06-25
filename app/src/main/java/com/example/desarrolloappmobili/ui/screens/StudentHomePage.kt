@@ -5,11 +5,14 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
@@ -34,7 +37,8 @@ data class InternshipOffer(
     val id: Int,
     val companyName: String,
     val description: String,
-    val date: String
+    val date: String,
+    val questions: List<String> = emptyList() // Las preguntas ahora vienen de la empresa
 )
 
 @Composable
@@ -44,13 +48,16 @@ fun StudentHomePage(
     onNotificationsClick: () -> Unit
 ) {
     var showFilter by remember { mutableStateOf(false) }
+    var showQuestionsDialog by remember { mutableStateOf(false) }
     var showSuccessDialog by remember { mutableStateOf(false) }
+    var showLogoutDialog by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
+    var selectedOffer by remember { mutableStateOf<InternshipOffer?>(null) }
 
     val dummyOffers = listOf(
-        InternshipOffer(1, "Nombre empresa", "Fecha de publicación:\nEsta aviso finalizará en...\n\nbla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla", "20/10/2023"),
-        InternshipOffer(2, "Nombre empresa", "bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla", "19/10/2023"),
-        InternshipOffer(3, "Nombre empresa", "bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla", "18/10/2023")
+        InternshipOffer(1, "Nombre empresa", "bla bla bla...", ""),
+        InternshipOffer(2, "Nombre empresa", "bla bla bla...", ""),
+        InternshipOffer(3, "Nombre empresa", "bla bla bla...", "")
     )
 
     BackgroundWrapper {
@@ -61,7 +68,11 @@ fun StudentHomePage(
                     .padding(16.dp)
             ) {
                 // 1. Header (Perfil, Configuración, Notificaciones)
-                TopHeader(onLogout, onSettingsClick, onNotificationsClick)
+                TopHeader(
+                    onLogoutClick = { showLogoutDialog = true },
+                    onSettingsClick = onSettingsClick,
+                    onNotificationsClick = onNotificationsClick
+                )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -82,7 +93,10 @@ fun StudentHomePage(
                     items(dummyOffers) { offer ->
                         OfferCard(
                             offer = offer,
-                            onPostularClick = { showSuccessDialog = true }
+                            onPostularClick = { 
+                                selectedOffer = offer
+                                showQuestionsDialog = true 
+                            }
                         )
                     }
                 }
@@ -93,17 +107,158 @@ fun StudentHomePage(
                 FilterOverlay(onDismiss = { showFilter = false })
             }
 
+            // Diálogo de Preguntas de Postulación (Cargadas dinámicamente)
+            if (showQuestionsDialog && selectedOffer != null) {
+                PostulationQuestionsDialog(
+                    offer = selectedOffer!!,
+                    onFinish = {
+                        showQuestionsDialog = false
+                        showSuccessDialog = true
+                    },
+                    onDismiss = { showQuestionsDialog = false }
+                )
+            }
+
             // Diálogo de Éxito
             if (showSuccessDialog) {
                 SuccessPostulationDialog(onDismiss = { showSuccessDialog = false })
             }
+
+            // Diálogo de Cerrar Sesión
+            if (showLogoutDialog) {
+                LogoutConfirmationDialog(
+                    onConfirm = {
+                        showLogoutDialog = false
+                        onLogout()
+                    },
+                    onDismiss = { showLogoutDialog = false }
+                )
+            }
         }
     }
+}
+//for ()
+@Composable
+fun PostulationQuestionsDialog(offer: InternshipOffer, onFinish: () -> Unit, onDismiss: () -> Unit) {
+    // Almacena las respuestas dinámicamente
+    val answers = remember { mutableStateMapOf<Int, String>() }
+    
+    // El botón aparece si no hay preguntas O si todas las preguntas de la empresa fueron respondidas
+    val allAnswered = offer.questions.isEmpty() || 
+                      offer.questions.indices.all { answers[it]?.isNotBlank() == true }
+    
+    val textColor = if (isSystemInDarkTheme()) Color.White else Color.Black
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            val titleText = if (offer.questions.isEmpty()) "Confirmar Postulación" else "Preguntas de ${offer.companyName}"
+            Text(text = titleText, fontWeight = FontWeight.Bold, color = textColor)
+        },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+            ) {
+                if (offer.questions.isEmpty()) {
+                    Text(
+                        text = "¿Estás seguro de que deseas postular a la oferta de ${offer.companyName}?",
+                        color = textColor
+                    )
+                } else {
+                    offer.questions.forEachIndexed { index, question ->
+                        Column {
+                            Text(text = "${index + 1}. $question", color = textColor, fontSize = 14.sp)
+                            OutlinedTextField(
+                                value = answers[index] ?: "",
+                                onValueChange = { answers[index] = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                placeholder = { Text("Desarrolle su respuesta...") },
+                                minLines = 2
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            // El botón de postular aparece si se cumple la validación
+            if (allAnswered) {
+                Button(
+                    onClick = onFinish,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        "Finalizar y Postular", 
+                        fontWeight = FontWeight.Bold,
+                        color = if (isSystemInDarkTheme()) Color.White else Color.Black
+                    )
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancelar", color = textColor)
+            }
+        },
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(24.dp)
+    )
+}
+
+@Composable
+fun LogoutConfirmationDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(
+                    "Cerrar Sesión",
+                    fontWeight = FontWeight.Bold,
+                    color = if (isSystemInDarkTheme()) Color.White else Color.Black
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    "Cancelar",
+                    color = if (isSystemInDarkTheme()) Color.White else Color.Black
+                )
+            }
+        },
+        title = {
+            Text(
+                text = "Cerrar Sesión",
+                fontWeight = FontWeight.Bold,
+                color = if (isSystemInDarkTheme()) Color.White else Color.Black
+            )
+        },
+        text = {
+            Text(
+                text = "¿Estás seguro de que deseas cerrar sesión?",
+                color = if (isSystemInDarkTheme()) Color.White else Color.Black
+            )
+        },
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(24.dp)
+    )
 }
 
 @Composable
 fun TopHeader(
-    onLogout: () -> Unit,
+    onLogoutClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onNotificationsClick: () -> Unit
 ) {
@@ -159,7 +314,7 @@ fun TopHeader(
             IconButton(onClick = onNotificationsClick) {
                 Icon(Icons.Default.Notifications, contentDescription = "Notificaciones", tint = Amarriloo, modifier = Modifier.size(32.dp))
             }
-            IconButton(onClick = onLogout) {
+            IconButton(onClick = onLogoutClick) {
                 Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Cerrar Sesión", tint = Amarriloo, modifier = Modifier.size(32.dp))
             }
         }
@@ -344,19 +499,25 @@ fun SuccessPostulationDialog(onDismiss: () -> Unit) {
         confirmButton = {
             Button(
                 onClick = onDismiss,
-                colors = ButtonDefaults.buttonColors(containerColor = AzulLogo, contentColor = Amarriloo),
-                border = BorderStroke(1.dp, Amarriloo),
-                modifier = Modifier.fillMaxWidth().height(50.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Ok", color = Amarriloo, fontWeight = FontWeight.Bold)
+                Text(
+                    "Ok",
+                    fontWeight = FontWeight.Bold,
+                    color = if (isSystemInDarkTheme()) Color.White else Color.Black
+                )
             }
         },
         icon = {
             Icon(
                 Icons.Default.CheckCircle,
                 contentDescription = null,
-                tint = AzulLogo,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(80.dp)
             )
         },
@@ -365,7 +526,7 @@ fun SuccessPostulationDialog(onDismiss: () -> Unit) {
                 text = "¡Postulación Exitosa!",
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
-                color = AzulProfundo
+                color = if (isSystemInDarkTheme()) Color.White else Color.Black
             )
         },
         text = {
@@ -373,10 +534,10 @@ fun SuccessPostulationDialog(onDismiss: () -> Unit) {
                 text = "Pronto recibirás noticias sobre tu postulación, recuerda estar atento a tu correo.",
                 fontSize = 16.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                color = Color.DarkGray
+                color = if (isSystemInDarkTheme()) Color.White else Color.Black
             )
         },
-        containerColor = Color.White,
+        containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(24.dp)
     )
 }
