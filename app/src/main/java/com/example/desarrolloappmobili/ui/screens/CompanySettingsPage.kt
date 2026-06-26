@@ -2,8 +2,10 @@ package com.example.desarrolloappmobili.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
@@ -20,6 +22,10 @@ import com.example.desarrolloappmobili.ui.theme.Amarriloo
 
 @Composable
 fun CompanySettingsPage(onBack: () -> Unit) {
+    var showVerificationDialog by remember { mutableStateOf(false) }
+    var verificationStatus by remember { mutableStateOf("No definido") }
+    val textColor = if (isSystemInDarkTheme()) Color.White else Color.Black
+
     BackgroundWrapper {
         // Barra superior con botón volver
         Box(modifier = Modifier.fillMaxWidth().padding(top = 40.dp, start = 16.dp)) {
@@ -71,7 +77,7 @@ fun CompanySettingsPage(onBack: () -> Unit) {
             SettingsButton(
                 icon = Icons.Default.VerifiedUser,
                 text = "Verificación institucional",
-                onClick = { /* TODO: Lógica verificación */ }
+                onClick = { showVerificationDialog = true }
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -102,9 +108,58 @@ fun CompanySettingsPage(onBack: () -> Unit) {
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(text = "Verificación:", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
-                    Text(text = "No definido", color = Color.Cyan, fontSize = 12.sp)
+                    Text(text = verificationStatus, color = if (verificationStatus == "Verificado") Color.Green else Color.Cyan, fontSize = 12.sp)
                 }
             }
         }
+    }
+
+    if (showVerificationDialog) {
+        AlertDialog(
+            onDismissRequest = { showVerificationDialog = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = {
+                Text(
+                    text = "Verificación Institucional",
+                    fontWeight = FontWeight.Bold,
+                    color = textColor
+                )
+            },
+            text = {
+                Column {
+                    Text(
+                        text = "Para validar que la empresa cumple con la normativa local de protección de menores y convenios educativos, debe enviar su documentación legal.",
+                        color = textColor
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = "¿Desea iniciar el proceso de verificación?",
+                        fontWeight = FontWeight.SemiBold,
+                        color = textColor
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        verificationStatus = "Pendiente" // Cambia a pendiente tras enviar
+                        showVerificationDialog = false
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Enviar Solicitud", fontWeight = FontWeight.Bold, color = textColor)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showVerificationDialog = false }) {
+                    Text("Cancelar", color = textColor)
+                }
+            },
+            shape = RoundedCornerShape(24.dp)
+        )
     }
 }

@@ -24,7 +24,8 @@ import com.example.desarrolloappmobili.ui.theme.Amarriloo
 fun CompanyHomePage(
     onLogout: () -> Unit,
     onSettingsClick: () -> Unit,
-    onNotificationsClick: () -> Unit
+    onNotificationsClick: () -> Unit,
+    onPublishOfferClick: () -> Unit
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
 
@@ -64,7 +65,7 @@ fun CompanyHomePage(
                 ) {
                     ButtonClass(
                         Texto = "Publicar oferta",
-                        onClick = { /* TODO */ },
+                        onClick = onPublishOfferClick,
                         modifier = Modifier.fillMaxWidth()
                     )
                     ButtonClass(
@@ -111,8 +112,7 @@ fun CompanyTopHeader(
             modifier = Modifier
                 .background(Color.White, RoundedCornerShape(50.dp))
                 .padding(end = 16.dp)
-                .height(60.dp)
-        ) {
+                .height(60.dp)) {
             Box(
                 modifier = Modifier
                     .size(60.dp)

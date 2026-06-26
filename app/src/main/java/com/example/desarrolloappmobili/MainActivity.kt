@@ -13,6 +13,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.desarrolloappmobili.ui.screens.CompanyHomePage
 import com.example.desarrolloappmobili.ui.screens.CompanyLoginPage
+import com.example.desarrolloappmobili.ui.screens.CompanyNotificationsPage
+import com.example.desarrolloappmobili.ui.screens.CompanyPublishOfferPage
 import com.example.desarrolloappmobili.ui.screens.CompanySettingsPage
 import com.example.desarrolloappmobili.ui.screens.SelectionPage
 import com.example.desarrolloappmobili.ui.screens.StudentHomePage
@@ -41,7 +43,9 @@ enum class LoginScreen {
     CompanyHome,
     StudentSettings,
     StudentNotifications,
-    CompanySettings
+    CompanySettings,
+    CompanyNotifications,
+    CompanyPublishOffer
 }
 
 @Composable
@@ -79,11 +83,21 @@ fun AppNavigation() {
         LoginScreen.CompanyHome -> CompanyHomePage(
             onLogout = { currentScreen = LoginScreen.Selection },
             onSettingsClick = { currentScreen = LoginScreen.CompanySettings },
-            onNotificationsClick = { /* TODO */ }
+            onNotificationsClick = { currentScreen = LoginScreen.CompanyNotifications },
+            onPublishOfferClick = { currentScreen = LoginScreen.CompanyPublishOffer }
         )
 
         LoginScreen.CompanySettings -> CompanySettingsPage(
             onBack = { currentScreen = LoginScreen.CompanyHome }
+        )
+
+        LoginScreen.CompanyNotifications -> CompanyNotificationsPage(
+            onBack = { currentScreen = LoginScreen.CompanyHome }
+        )
+
+        LoginScreen.CompanyPublishOffer -> CompanyPublishOfferPage(
+            onBack = { currentScreen = LoginScreen.CompanyHome },
+            onPublishSuccess = { currentScreen = LoginScreen.CompanyHome }
         )
     }
 }

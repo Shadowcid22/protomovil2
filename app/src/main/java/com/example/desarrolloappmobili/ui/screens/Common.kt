@@ -1,12 +1,20 @@
 package com.example.desarrolloappmobili.ui.screens
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,8 +25,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.NotificationCompat
 import com.example.desarrolloappmobili.R
 import com.example.desarrolloappmobili.ui.theme.*
 
@@ -168,4 +178,212 @@ fun LogoutConfirmationDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
         containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(24.dp)
     )
+}
+
+@Composable
+fun EmptyNotificationsView(message: String = "Actualmente no hay notificaciones.") {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 40.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.Notifications,
+            contentDescription = null,
+            tint = Color.White.copy(alpha = 0.4f),
+            modifier = Modifier.size(100.dp)
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            text = message,
+            fontSize = 18.sp,
+            color = Color.LightGray,
+            textAlign = TextAlign.Center,
+            fontWeight = FontWeight.Medium
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = "Te avisaremos cuando haya actualizaciones relevantes.",
+            fontSize = 14.sp,
+            color = Color.LightGray.copy(alpha = 0.7f),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 32.dp)
+        )
+    }
+}
+
+fun showTestNotification(context: Context) {
+    val channelId = "notificaciones_app"
+    val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val channel = NotificationChannel(
+            channelId,
+            "Notificaciones de la App",
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply {
+            description = "Canal para notificaciones generales de la aplicación"
+        }
+        notificationManager.createNotificationChannel(channel)
+    }
+
+    val notification = NotificationCompat.Builder(context, channelId)
+        .setSmallIcon(android.R.drawable.ic_dialog_info)
+        .setContentTitle("¡Notificaciones activadas!")
+        .setContentText("Ahora recibirás actualizaciones importantes directamente aquí.")
+        .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+        .setAutoCancel(true)
+        .build()
+
+    notificationManager.notify(1, notification)
+}
+
+@Composable
+fun NotificationCard(
+    containerColor: Color,
+    icon: @Composable () -> Unit,
+    title: String,
+    text: String,
+    currentStage: Int? = null,
+    stages: List<String>? = null,
+    isAccepted: Boolean? = null
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        border = BorderStroke(1.dp, Color.Black),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(modifier = Modifier.size(50.dp), contentAlignment = Alignment.Center) {
+                    icon()
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
+                    Text(
+                        text = title,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black
+                    )
+                    Text(
+                        text = text,
+                        fontSize = 13.sp,
+                        color = Color.Black.copy(alpha = 0.8f),
+                        lineHeight = 16.sp
+                    )
+                }
+            }
+
+            if (currentStage != null && stages != null) {
+                Spacer(modifier = Modifier.height(16.dp))
+                
+                if (currentStage == stages.size - 1 && isAccepted != null) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (isAccepted) Color(0xFF2E7D32) else Color(0xFFC62828))
+                            .padding(8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (isAccepted) "¡HAS QUEDADO!" else "NO HAS QUEDADO",
+                            color = Color.White,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 18.sp
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+                
+                HorizontalProgressBar(currentStage, stages, isAccepted)
+            }
+        }
+    }
+}
+
+@Composable
+fun HorizontalProgressBar(currentStageIndex: Int, stages: List<String>, isAccepted: Boolean? = null) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            stages.forEachIndexed { index, stage ->
+                val isLast = index == stages.size - 1
+                val circleColor = when {
+                    index < currentStageIndex -> Color(0xFF2E7D32)
+                    index == currentStageIndex -> {
+                        if (isLast) {
+                            if (isAccepted == true) Color(0xFF2E7D32) else if (isAccepted == false) Color(0xFFC62828) else Color(0xFF2E7D32)
+                        } else {
+                            Color(0xFF2E7D32)
+                        }
+                    }
+                    else -> Color.White
+                }
+
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .background(circleColor)
+                        .border(1.dp, Color.Black, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (index < currentStageIndex) {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    } else if (index == currentStageIndex) {
+                        if (isLast && isAccepted == false) {
+                            Text("X", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .background(Color.White, CircleShape)
+                            )
+                        }
+                    }
+                }
+
+                if (index < stages.size - 1) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(3.dp)
+                            .background(if (index < currentStageIndex) Color(0xFF2E7D32) else Color.Gray.copy(alpha = 0.5f))
+                    )
+                }
+            }
+        }
+        
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            stages.forEachIndexed { index, stage ->
+                Text(
+                    text = stage,
+                    fontSize = 9.sp,
+                    fontWeight = if (index == currentStageIndex) FontWeight.Bold else FontWeight.Normal,
+                    color = if (index <= currentStageIndex) Color.Black else Color.Gray,
+                    modifier = Modifier.width(50.dp),
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+    }
 }
