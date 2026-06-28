@@ -177,7 +177,9 @@ fun StudentRegister(onBack: () -> Unit) {
                         withContext(Dispatchers.Main) {
                             println("Error de conexión: Verifica que ambos estén en el mismo WiFi. Detalle: ${e.message}")
                         }
+
                     }
+                    onBack()
                 }
             })
         }
