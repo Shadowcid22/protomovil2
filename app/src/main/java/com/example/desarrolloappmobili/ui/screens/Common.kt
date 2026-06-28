@@ -387,3 +387,8 @@ fun HorizontalProgressBar(currentStageIndex: Int, stages: List<String>, isAccept
         }
     }
 }
+@Composable
+fun Textos(modifier: Modifier,Texto: String){
+    Text(Texto,fontWeight = FontWeight.Bold, color = Amarriloo)
+
+}

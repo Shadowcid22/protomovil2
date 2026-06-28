@@ -1,4 +1,4 @@
-package com.example.desarrolloappmobili.ui.screens
+package com.example.composelearn.ui.theme.Screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -33,21 +33,35 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextButton
-import com.example.desarrolloappmobili.ui.screens.BackgroundWrapper
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.composelearn.models.LoginRequest
+import com.example.composelearn.models.RetrofitClient
 import com.example.desarrolloappmobili.ui.screens.AppLogo
+import com.example.desarrolloappmobili.ui.screens.BackgroundWrapper
 import com.example.desarrolloappmobili.ui.screens.ButtonClass
 import com.example.desarrolloappmobili.ui.theme.Amarriloo
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
 @Composable
-fun StudentLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
-    var rut by remember { mutableStateOf("") }
+// CORRECCIÓN 1: Cambiamos 'onLoginsuccess' a 'onLoginSuccess' (S mayúscula)
+fun StudentLoginPage(onBack: () -> Unit, onLoginSuccess: () -> Unit) {
+    // 1. El "scope" para poder lanzar la petición en segundo plano
+    val scope = rememberCoroutineScope()
+
+    // 2. Estados para controlar el texto que escribe el usuario
+    var correo by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var mensajeError by remember { mutableStateOf("") }
     var showAgeWarning by remember { mutableStateOf(true) }
 
     if (showAgeWarning) {
         val textColor = if (isSystemInDarkTheme()) Color.White else Color.Black
         AlertDialog(
-            onDismissRequest = { showAgeWarning = false }, // Se cierra el warning si tocan fuera
+            onDismissRequest = { showAgeWarning = false },
             containerColor = MaterialTheme.colorScheme.surface,
             title = {
                 Text(
@@ -92,7 +106,6 @@ fun StudentLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
                 )
             }
         }
-
         AppLogo(modifier = Modifier.size(120.dp))
         Spacer(modifier = Modifier.height(10.dp))
         Text(
@@ -108,12 +121,16 @@ fun StudentLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
                 .padding(32.dp),
             horizontalAlignment = Alignment.Start
         ) {
-            Text("RUT", fontWeight = FontWeight.Bold, color = Amarriloo)
+
+            Text("Correo Electronico ", fontWeight = FontWeight.Bold, color = Amarriloo)
             OutlinedTextField(
-                value = rut,
-                onValueChange = { rut = it },
+                value = correo,
+                onValueChange = { correo = it },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Ingrese su RUT")}
+                placeholder = { Text("Ingrese su correo") }, // Ojo: Aquí decía "RUT" en tu código original
+                textStyle = TextStyle(
+                    color = Amarriloo, fontSize = 16.sp
+                )
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -124,10 +141,23 @@ fun StudentLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
                 onValueChange = { password = it },
                 modifier = Modifier.fillMaxWidth(),
                 visualTransformation = PasswordVisualTransformation(),
-                placeholder = { Text("Ingrese su contraseña") }
+                placeholder = { Text("Ingrese su contraseña") },
+                textStyle = TextStyle(
+                    color = Amarriloo, fontSize = 16.sp
+                )
             )
 
             Spacer(modifier = Modifier.height(8.dp))
+
+            // Mostrar mensaje de error si existe
+            if (mensajeError.isNotEmpty()) {
+                Text(
+                    text = mensajeError,
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 14.sp
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
 
             Text(
                 "¿Has olvidado la contraseña?",
@@ -148,12 +178,60 @@ fun StudentLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
             Spacer(modifier = Modifier.height(32.dp))
 
             ButtonClass(
-                onClick = {onLoginsuccess()},
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(60.dp),
-                Texto ="Ingresar")
+                onClick = {
+                    // Validación básica antes de gastar internet
+                    if (correo.isEmpty() || password.isEmpty()) {
+                        mensajeError = "Por favor, completa todos los campos"
+                        // CORRECCIÓN 2: Cambiamos a return@ButtonClass
+                        return@ButtonClass
+                    }
+                    mensajeError = "" // Limpiamos errores anteriores
 
+                    // Ejecutamos la petición asíncrona
+                    scope.launch(Dispatchers.IO) {
+                        try {
+                            // Creamos el paquete de credenciales
+                            val credentials = LoginRequest(correo = correo, contrasena = password)
+
+                            // Enviamos a la API en Kali
+                            val response = RetrofitClient.apiService.loginEstudiante(credentials)
+
+                            // Volvemos al hilo principal de la interfaz para actualizar la pantalla
+                            withContext(Dispatchers.Main) {
+                                if (response.isSuccessful) {
+                                    val loginResponse = response.body()
+                                    println("¡Login exitoso! Bienvenido: ${loginResponse?.usuario?.nombre}")
+                                    onLoginSuccess()
+
+
+                                    // Ejecutamos la navegación a la pantalla principal
+                                    onLoginSuccess()
+                                } else {
+                                    // Evaluamos los códigos de error que programamos en Node.js (404 o 401)
+                                    when (response.code()) {
+                                        404 -> mensajeError = "El correo no está registrado"
+                                        401 -> mensajeError = "Contraseña incorrecta"
+                                        else -> mensajeError = "Error en el servidor: ${response.code()}"
+                                    }
+                                }
+                            }
+                        } catch (e: Exception) {
+                            withContext(Dispatchers.Main) {
+                                mensajeError = "Error de conexión: Revisa el WiFi o si la API está encendida."
+                                println("Detalle del error: ${e.message}")
+                            }
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                Texto = "Ingresar"
+            )
         }
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun StudentRegisterPreview() {
+    StudentLoginPage(onBack = {},onLoginSuccess ={})
 }

@@ -31,6 +31,15 @@ android {
     }
     buildFeatures {
         compose = true
+        viewBinding = true
+    }
+
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "META-INF/native-image/**"
+            excludes += "META-INF/INDEX.LIST"
+        }
     }
 }
 
@@ -57,4 +66,7 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    implementation("org.mongodb:mongodb-driver-kotlin-coroutine")
+    implementation(platform("org.mongodb:mongodb-driver-bom:5.8.0"))
 }

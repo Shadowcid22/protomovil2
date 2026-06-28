@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
@@ -66,7 +67,11 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
                 value = email,
                 onValueChange = { email = it },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Ingrese su correo") }
+                placeholder = { Text("Ingrese su correo") },
+                //agregado por que no se veia lo escrito
+                textStyle = TextStyle(
+                    color = Amarriloo, fontSize = 16.sp
+            )
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -77,7 +82,12 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
                 onValueChange = { password = it },
                 modifier = Modifier.fillMaxWidth(),
                 visualTransformation = PasswordVisualTransformation(),
-                placeholder = { Text("Ingrese su contraseña") }
+                placeholder = { Text("Ingrese su contraseña") },
+                //agregado por que no se veia lo escrito
+                textStyle = TextStyle(
+                    color = Amarriloo,
+                    fontSize = 16.sp
+                )
             )
 
             Spacer(modifier = Modifier.height(8.dp))

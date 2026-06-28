@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.composelearn.ui.theme.Screens.StudentLoginPage
 import com.example.desarrolloappmobili.ui.screens.CompanyHomePage
 import com.example.desarrolloappmobili.ui.screens.CompanyLoginPage
 import com.example.desarrolloappmobili.ui.screens.CompanyNotificationsPage
@@ -18,7 +19,6 @@ import com.example.desarrolloappmobili.ui.screens.CompanyPublishOfferPage
 import com.example.desarrolloappmobili.ui.screens.CompanySettingsPage
 import com.example.desarrolloappmobili.ui.screens.SelectionPage
 import com.example.desarrolloappmobili.ui.screens.StudentHomePage
-import com.example.desarrolloappmobili.ui.screens.StudentLoginPage
 import com.example.desarrolloappmobili.ui.screens.StudentNotificationsPage
 import com.example.desarrolloappmobili.ui.screens.StudentSettingsPage
 import com.example.desarrolloappmobili.ui.theme.DesarrolloAppMobilITheme
@@ -59,7 +59,7 @@ fun AppNavigation() {
         )
         LoginScreen.StudentLogin -> StudentLoginPage(
             onBack = { currentScreen = LoginScreen.Selection },
-            onLoginsuccess = { currentScreen = LoginScreen.StudentHome }
+            onLoginSuccess = { currentScreen = LoginScreen.StudentHome }
         )
         LoginScreen.CompanyLogin -> CompanyLoginPage(
             onBack = { currentScreen = LoginScreen.Selection },
@@ -114,6 +114,6 @@ fun GreetingPreview() {
 @Composable
 fun StudentLoginpagePreview(){
     DesarrolloAppMobilITheme {
-        StudentLoginPage(onBack = {}, onLoginsuccess = {})
+        StudentLoginPage(onBack = {}, onLoginSuccess = {})
     }
 }
