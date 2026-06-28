@@ -70,7 +70,7 @@ fun CompanyNotificationsPage(onBack: () -> Unit) {
                     .size(48.dp)
                     .clip(CircleShape)
                     .border(2.dp, Color.Black, CircleShape)
-                    .background(Color.White)
+                    .background(Amarriloo)
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,

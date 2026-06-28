@@ -92,7 +92,7 @@ fun CompanyPublishOfferPage(onBack: () -> Unit, onPublishSuccess: () -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(top = 40.dp, start = 16.dp, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack, modifier = Modifier.size(48.dp).clip(CircleShape).border(2.dp, Color.Black, CircleShape).background(Color.White)) {
+            IconButton(onClick = onBack, modifier = Modifier.size(48.dp).clip(CircleShape).border(2.dp, Color.Black, CircleShape).background(Amarriloo)) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Regresar", tint = Color.Black)
             }
             Text(text = "Ingresa los datos", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Amarriloo, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
