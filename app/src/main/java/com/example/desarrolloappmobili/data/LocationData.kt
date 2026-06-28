@@ -52,21 +52,22 @@ object LocationData {
 
     private suspend fun getCountryIso(countryName: String): String? = withContext(Dispatchers.IO) {
         val englishNameNormalized = translateCountryToEnglish(countryName).normalize()
-        
+
+        // Prioridad absoluta para Chile
+        if (englishNameNormalized == "chile" || englishNameNormalized.contains("chile")) return@withContext "CL"
+
         if (countryCache.isEmpty()) {
             try {
                 val countries = service.getCountries(API_KEY)
-                countries.forEach { 
-                    countryCache[it.name.normalize()] = it.iso2 
+                countries.forEach {
+                    countryCache[it.name.normalize()] = it.iso2
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
             }
         }
-        
-        var iso = countryCache[englishNameNormalized]
-        if (iso == null && (englishNameNormalized == "chile" || englishNameNormalized.contains("chile"))) iso = "CL"
-        return@withContext iso
+
+        return@withContext countryCache[englishNameNormalized]
     }
 
     suspend fun getStatesByCountry(country: String): List<String> = withContext(Dispatchers.IO) {
@@ -88,28 +89,63 @@ object LocationData {
 
     suspend fun getCitiesByState(country: String, stateName: String): List<String> = withContext(Dispatchers.IO) {
         if (country.isBlank() || stateName.isBlank()) return@withContext emptyList()
-        
-        val ciso = getCountryIso(country) ?: return@withContext emptyList()
-        
-        val statesInCountry = stateCache[ciso] ?: emptyList()
-        val selectedState = statesInCountry.find { it.name.normalize() == stateName.normalize() }
-            ?: return@withContext emptyList()
 
-        // 1. INTERCEPCIÓN ESPECIAL PARA CHILE (Solución definitiva al error de comunas en la API)
-        if (ciso == "CL" && (selectedState.iso2 == "RM" || selectedState.name.contains("Metropolitana", ignoreCase = true))) {
-            return@withContext listOf(
-                "Alhué", "Buin", "Calera de Tango", "Cerrillos", "Cerro Navia", "Colina", "Conchalí",
-                "Curacaví", "El Bosque", "El Monte", "Estación Central", "Huechuraba", "Independencia",
-                "Isla de Maipo", "La Cisterna", "La Florida", "La Granja", "La Pintana", "La Reina",
-                "Lampa", "Las Condes", "Lo Barnechea", "Lo Espejo", "Lo Prado", "Macul", "Maipú",
-                "María Pinto", "Melipilla", "Ñuñoa", "Padre Hurtado", "Paine", "Pedro Aguirre Cerda",
-                "Peñaflor", "Peñalolén", "Pirque", "Providencia", "Pudahuel", "Puente Alto", "Quilicura",
-                "Quinta Normal", "Recoleta", "Renca", "San Bernardo", "San Joaquín", "San José de Maipo",
-                "San Miguel", "San Pedro", "San Ramón", "Santiago", "Talagante", "Tiltil", "Vitacura"
-            ).sorted()
+        val ciso = getCountryIso(country) ?: return@withContext emptyList()
+        val normalizedStateTarget = stateName.normalize()
+
+        // 1. CARGA DE ESTADOS SI NO ESTÁN EN CACHÉ
+        if (!stateCache.containsKey(ciso)) {
+            try {
+                val states = service.getStates(API_KEY, ciso)
+                stateCache[ciso] = states
+            } catch (e: Exception) { e.printStackTrace() }
         }
 
-        // 2. CARGA NORMAL PARA EL RESTO DEL MUNDO
+        val statesInCountry = stateCache[ciso] ?: emptyList()
+
+        // Búsqueda flexible para emparejar el estado seleccionado
+        val selectedState = statesInCountry.find {
+            val norm = it.name.normalize()
+            norm == normalizedStateTarget ||
+                    normalizedStateTarget.contains(norm) ||
+                    norm.contains(normalizedStateTarget)
+        }
+
+        // 2. INTERCEPCIÓN ESPECIAL PARA CHILE RM (Soluciona las comunas faltantes de Santiago en la API)
+        if (ciso == "CL") {
+            val isRM = selectedState?.iso2 == "RM" ||
+                    selectedState?.name?.contains("Metropolitana", ignoreCase = true) == true ||
+                    normalizedStateTarget.contains("metropolitana") ||
+                    normalizedStateTarget.contains("santiago")
+
+            if (isRM) {
+                return@withContext listOf(
+                    "Alhué", "Buin", "Calera de Tango", "Cerrillos", "Cerro Navia", "Colina", "Conchalí",
+                    "Curacaví", "El Bosque", "El Monte", "Estación Central", "Huechuraba", "Independencia",
+                    "Isla de Maipo", "La Cisterna", "La Florida", "La Granja", "La Pintana", "La Reina",
+                    "Lampa", "Las Condes", "Lo Barnechea", "Lo Espejo", "Lo Prado", "Macul", "Maipú",
+                    "María Pinto", "Melipilla", "Ñuñoa", "Padre Hurtado", "Paine", "Pedro Aguirre Cerda",
+                    "Peñaflor", "Peñalolén", "Pirque", "Providencia", "Pudahuel", "Puente Alto", "Quilicura",
+                    "Quinta Normal", "Recoleta", "Renca", "San Bernardo", "San Joaquín", "San José de Maipo",
+                    "San Miguel", "San Pedro", "San Ramón", "Santiago", "Talagante", "Tiltil", "Vitacura"
+                ).sorted()
+            }
+        }
+
+        // 3. CARGA DIRECTA DE CIUDADES POR REGIÓN (Rápido, ligero y evita fallos/timeouts en Aysén y otras regiones)
+        if (selectedState != null) {
+            try {
+                val regionalCities = service.getCitiesByState(API_KEY, ciso, selectedState.iso2)
+                if (regionalCities.isNotEmpty()) {
+                    return@withContext regionalCities.map { it.name }.distinct().sorted()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                // Si la consulta regional falla por algún motivo, continúa al respaldo general
+            }
+        }
+
+        // 4. RESPALDO GENERAL: Intenta cargar todas las ciudades del país entero como último recurso
         if (!cityCacheByCountry.containsKey(ciso)) {
             try {
                 val allCities = service.getCitiesByCountry(API_KEY, ciso)
@@ -120,6 +156,13 @@ object LocationData {
         }
 
         val allCities = cityCacheByCountry[ciso] ?: emptyList()
+
+        if (selectedState == null) {
+            // Si el estado no se emparejó pero es Chile, soltamos todo el universo para que el buscador ayude
+            return@withContext if (ciso == "CL") allCities.map { it.name }.distinct().sorted() else emptyList()
+        }
+
+        // Intentamos filtrar localmente contra la caché global del país si se descargó exitosamente
         val filtered = allCities.filter { it.stateCode == selectedState.iso2 }
 
         return@withContext if (filtered.isEmpty() && allCities.isNotEmpty()) {
