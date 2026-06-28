@@ -3,6 +3,7 @@ package com.example.desarrolloappmobili.ui.screens
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -40,7 +41,10 @@ fun CompanyNotificationsPage(onBack: () -> Unit) {
     ) { isGranted ->
         notificationsEnabled = isGranted
         if (isGranted) {
+            Toast.makeText(context, "Permiso concedido", Toast.LENGTH_SHORT).show()
             showTestNotification(context)
+        } else {
+            Toast.makeText(context, "Permiso denegado", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -54,7 +58,6 @@ fun CompanyNotificationsPage(onBack: () -> Unit) {
     }
 
     BackgroundWrapper {
-        // Barra superior
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -105,7 +108,6 @@ fun CompanyNotificationsPage(onBack: () -> Unit) {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Selector Si/No estilizado
             Row(
                 modifier = Modifier
                     .fillMaxWidth(0.8f)
@@ -115,19 +117,26 @@ fun CompanyNotificationsPage(onBack: () -> Unit) {
                     .border(1.5.dp, Color.Black, RoundedCornerShape(25.dp)),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Opción SI
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
+                        .background(if (notificationsEnabled) Color(0xFFE8F5E9) else Color.Transparent)
                         .clickable {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                val status = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+                                if (status != PackageManager.PERMISSION_GRANTED) {
+                                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    notificationsEnabled = true
+                                    showTestNotification(context)
+                                }
                             } else {
                                 notificationsEnabled = true
                                 showTestNotification(context)
                             }
-                        }
-                        .background(if (notificationsEnabled) Color(0xFFE8F5E9) else Color.Transparent),
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -140,12 +149,16 @@ fun CompanyNotificationsPage(onBack: () -> Unit) {
                 
                 Box(modifier = Modifier.fillMaxHeight().width(1.dp).background(Color.Black.copy(alpha = 0.5f)))
                 
+                // Opción NO
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clickable { notificationsEnabled = false }
-                        .background(if (!notificationsEnabled) Color(0xFFFFEBEE) else Color.Transparent),
+                        .background(if (!notificationsEnabled) Color(0xFFFFEBEE) else Color.Transparent)
+                        .clickable { 
+                            notificationsEnabled = false 
+                            Toast.makeText(context, "Notificaciones desactivadas", Toast.LENGTH_SHORT).show()
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -159,13 +172,11 @@ fun CompanyNotificationsPage(onBack: () -> Unit) {
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            // Lógica de lista vacía simulada
-            val hasNotifications = false // Cambia a true para ver las notificaciones
+            val hasNotifications = false 
 
             if (!hasNotifications) {
                 EmptyNotificationsView(message = "Actualmente no hay notificaciones corporativas.")
             } else {
-                // Notificación con Barra de Progreso - SEGUIMIENTO DE VACANTE
                 val stages = listOf("Publicada", "Difusión", "Selección", "Entrevistas", "Cerrada")
                 NotificationCard(
                     containerColor = Amarriloo,
@@ -185,7 +196,6 @@ fun CompanyNotificationsPage(onBack: () -> Unit) {
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Notificación de Acción Requerida
                 NotificationCard(
                     containerColor = Color(0xFFBBDEFB),
                     icon = {
