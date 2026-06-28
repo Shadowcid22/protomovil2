@@ -1,4 +1,4 @@
-package com.example.composelearn.models
+package com.example.desarrolloappmobili.models
 
 import androidx.compose.ui.text.LinkAnnotation
 import kotlinx.serialization.Contextual

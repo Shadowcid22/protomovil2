@@ -25,9 +25,15 @@ fun CompanyHomePage(
     onLogout: () -> Unit,
     onSettingsClick: () -> Unit,
     onNotificationsClick: () -> Unit,
-    onPublishOfferClick: () -> Unit
+    onPublishOfferClick: () -> Unit,
+    onEditOfferClick: () -> Unit,
+    onViewOffersClick: () -> Unit
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
+    var showNoOffersDialog by remember { mutableStateOf(false) }
+    
+    // Simulación de si hay ofertas publicadas (puedes cambiarlo a true para probar)
+    val hasPublishedOffers = false 
 
     BackgroundWrapper {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -70,12 +76,15 @@ fun CompanyHomePage(
                     )
                     ButtonClass(
                         Texto = "Modificar",
-                        onClick = { /* TODO */ },
+                        onClick = {
+                            if (hasPublishedOffers) onEditOfferClick()
+                            else showNoOffersDialog = true
+                        },
                         modifier = Modifier.fillMaxWidth()
                     )
                     ButtonClass(
                         Texto = "Ver ofertas publicadas",
-                        onClick = { /* TODO */ },
+                        onClick = onViewOffersClick,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -89,6 +98,15 @@ fun CompanyHomePage(
                         onLogout()
                     },
                     onDismiss = { showLogoutDialog = false }
+                )
+            }
+
+            // Diálogo de Información (No hay ofertas)
+            if (showNoOffersDialog) {
+                InformationDialog(
+                    title = "Información",
+                    message = "Primero debes publicar una oferta.",
+                    onDismiss = { showNoOffersDialog = false }
                 )
             }
         }
