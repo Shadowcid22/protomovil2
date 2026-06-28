@@ -86,9 +86,14 @@ fun CompanyEditOfferPage(onBack: () -> Unit, onEditSuccess: () -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(top = 40.dp, start = 16.dp, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack, modifier = Modifier.size(48.dp).clip(CircleShape).border(2.dp, Color.Black, CircleShape).background(Amarriloo)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Regresar", tint = Color.Black)
-            }
+            IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Regresar",
+                        tint = Amarriloo,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
             Text(text = "Ingrese los cambios", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Amarriloo, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
             Spacer(modifier = Modifier.width(48.dp))
         }
