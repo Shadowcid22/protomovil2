@@ -1,4 +1,4 @@
-package com.example.composelearn.ui.theme.Screens
+package com.example.desarrolloappmobili.ui.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -47,8 +47,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-// CORRECCIÓN 1: Cambiamos 'onLoginsuccess' a 'onLoginSuccess' (S mayúscula)
-fun StudentLoginPage(onBack: () -> Unit, onLoginSuccess: () -> Unit) {
+fun StudentLoginPage(onBack: () -> Unit, onLoginSuccess: () -> Unit, onRegisterClick: () -> Unit) {
     // 1. El "scope" para poder lanzar la petición en segundo plano
     val scope = rememberCoroutineScope()
 
@@ -172,7 +171,7 @@ fun StudentLoginPage(onBack: () -> Unit, onLoginSuccess: () -> Unit) {
                 color = Amarriloo,
                 fontSize = 12.sp,
                 textDecoration = TextDecoration.Underline,
-                modifier = Modifier.clickable { /* Handle register */ }
+                modifier = Modifier.clickable { onRegisterClick() }
             )
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -233,5 +232,5 @@ fun StudentLoginPage(onBack: () -> Unit, onLoginSuccess: () -> Unit) {
 @Preview(showBackground = true)
 @Composable
 fun StudentRegisterPreview() {
-    StudentLoginPage(onBack = {},onLoginSuccess ={})
+    StudentLoginPage(onBack = {},onLoginSuccess ={}, onRegisterClick = {})
 }
