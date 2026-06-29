@@ -1,11 +1,8 @@
 package com.example.desarrolloappmobili.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -17,56 +14,83 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.desarrolloappmobili.data.LocationData
+import com.example.desarrolloappmobili.data.UserSession
+import com.example.desarrolloappmobili.models.OfertaPractica
+import com.example.desarrolloappmobili.models.RetrofitClient
 import com.example.desarrolloappmobili.ui.theme.Amarriloo
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CompanyPublishOfferPage(onBack: () -> Unit, onPublishSuccess: () -> Unit) {
-    var nombreComercial by remember { mutableStateOf("") }
-    var rut by remember { mutableStateOf("") }
-    var razonSocial by remember { mutableStateOf("") }
-    
+
+    // --- ESTADOS ALINEADOS CON Node.js (OfertaPracticaRequest) ---
+    var titulo by remember { mutableStateOf("") }
+    var descripcion by remember { mutableStateOf("") }
+    var requisitos by remember { mutableStateOf("") }
+    var pagoOBeneficios by remember { mutableStateOf("") }
+    var fechaInicio by remember { mutableStateOf("") }
+    var fechaFin by remember { mutableStateOf("") }
+
     // Jerarquía de Ubicación
     var selectedCountry by remember { mutableStateOf("Chile") }
-    var selectedState by remember { mutableStateOf("") } 
-    var selectedCity by remember { mutableStateOf("") }  
-    
-    var sector by remember { mutableStateOf("") }
-    var numTrabajadores by remember { mutableStateOf("") }
-    var numVacantes by remember { mutableStateOf("") }
-    var tiempoActivo by remember { mutableStateOf("") }
+    var region by remember { mutableStateOf("") } // Equivale a 'Region'
+    var comuna by remember { mutableStateOf("") } // Equivale a 'comuna'
 
+    var area by remember { mutableStateOf("") } // Equivale a 'sector'
+    var modalidadState by remember { mutableStateOf("presencial") }
+    var duracionDias by remember { mutableStateOf("") }
+    var cuposDisponibles by remember { mutableStateOf("") }
+
+    var mensajeError by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+
+
+
+    // Estados para los menús y diálogos
     var sectorExpanded by remember { mutableStateOf(false) }
     var showStateDialog by remember { mutableStateOf(false) }
     var showCityDialog by remember { mutableStateOf(false) }
     var locationSearchQuery by remember { mutableStateOf("") }
-    
+
     val sectors = listOf(
         "Gastronomía", "Programación", "Electricidad", "Construcción",
         "Forestal", "Electrónica", "Telecomunicaciones", "Minería",
         "Química industrial", "Gráfica", "Contabilidad", "Enfermería"
     )
-    
+
     // Carga de Datos Geográficos
     var states by remember { mutableStateOf<List<String>>(emptyList()) }
     var cities by remember { mutableStateOf<List<String>>(emptyList()) }
     var isLoadingStates by remember { mutableStateOf(false) }
     var isLoadingCities by remember { mutableStateOf(false) }
 
+    var showSuccessDialog by remember { mutableStateOf(false) }
+
+
+    if (showSuccessDialog) {
+        SuccessRegistrationDialog(onDismiss = {
+            showSuccessDialog = false
+            onPublishSuccess()
+        })
+    }
+
     LaunchedEffect(selectedCountry) {
         states = emptyList()
-        selectedState = ""
-        selectedCity = ""
+        region = ""
+        comuna = ""
         if (selectedCountry.length >= 3) {
             isLoadingStates = true
             delay(800)
@@ -75,12 +99,12 @@ fun CompanyPublishOfferPage(onBack: () -> Unit, onPublishSuccess: () -> Unit) {
         }
     }
 
-    LaunchedEffect(selectedState) {
+    LaunchedEffect(region) {
         cities = emptyList()
-        selectedCity = ""
-        if (selectedState.isNotEmpty()) {
+        comuna = ""
+        if (region.isNotEmpty()) {
             isLoadingCities = true
-            cities = LocationData.getCitiesByState(selectedCountry.trim(), selectedState)
+            cities = LocationData.getCitiesByState(selectedCountry.trim(), region)
             isLoadingCities = false
         }
     }
@@ -100,7 +124,7 @@ fun CompanyPublishOfferPage(onBack: () -> Unit, onPublishSuccess: () -> Unit) {
                     modifier = Modifier.size(32.dp)
                 )
             }
-            Text(text = "Ingresa los datos", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Amarriloo, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+            Text(text = "Publicar Práctica", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Amarriloo, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
             Spacer(modifier = Modifier.width(48.dp))
         }
 
@@ -110,51 +134,21 @@ fun CompanyPublishOfferPage(onBack: () -> Unit, onPublishSuccess: () -> Unit) {
         ) {
             Spacer(modifier = Modifier.height(24.dp))
 
-            PublishInputFieldDesign("Nombre comercial de la empresa", nombreComercial) { nombreComercial = it }
-            
-            PublishInputFieldDesign("RUT", rut, placeholder = "12.345.678-K") { newValue ->
-                if (newValue.all { it.isDigit() || it.uppercaseChar() == 'K' || it == '-' || it == '.' }) rut = newValue
-            }
+            // --- NUEVOS CAMPOS DE LA OFERTA ---
+            PublishInputFieldDesign("Título de la Práctica", titulo, placeholder = "Ej: Desarrollador Junior") { titulo = it }
+            PublishInputFieldDesign("Descripción de tareas", descripcion, placeholder = "¿Qué hará el estudiante?") { descripcion = it }
+            PublishInputFieldDesign("Requisitos", requisitos, placeholder = "Ej: Conocimiento en Kotlin") { requisitos = it }
+            PublishInputFieldDesign("Pago o Beneficios", pagoOBeneficios, placeholder = "Ej: Bono locomoción $50.000") { pagoOBeneficios = it }
 
-            PublishInputFieldDesign("Razón social registrada", razonSocial) { razonSocial = it }
-
-            PublishInputFieldDesign("País", selectedCountry, placeholder = "Ej: Chile") { 
-                selectedCountry = it
-            }
-
-            // Ciudad / Región (Usando componente común)
-            LocationSelectorField(
-                label = "Ciudad / Región",
-                value = if (isLoadingStates) "Cargando..." else selectedState,
-                isLoading = isLoadingStates,
-                isEnabled = states.isNotEmpty() || isLoadingStates,
-                onClick = { 
-                    locationSearchQuery = ""
-                    showStateDialog = true 
-                }
-            )
-
-            // Comuna / Localidad (Usando componente común)
-            LocationSelectorField(
-                label = "Comuna / Localidad",
-                value = if (isLoadingCities) "Cargando..." else selectedCity,
-                isLoading = isLoadingCities,
-                isEnabled = selectedState.isNotEmpty(),
-                onClick = { 
-                    locationSearchQuery = ""
-                    showCityDialog = true 
-                }
-            )
-
-            // SECTOR
-            Text("Selecciona el sector", color = Amarriloo, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
+            // SECTOR / ÁREA
+            Text("Área de la Práctica", color = Amarriloo, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
             ExposedDropdownMenuBox(
                 expanded = sectorExpanded,
                 onExpandedChange = { sectorExpanded = !sectorExpanded },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 OutlinedTextField(
-                    value = sector,
+                    value = area,
                     onValueChange = {},
                     readOnly = true,
                     modifier = Modifier.fillMaxWidth().menuAnchor(),
@@ -169,19 +163,54 @@ fun CompanyPublishOfferPage(onBack: () -> Unit, onPublishSuccess: () -> Unit) {
                 )
                 ExposedDropdownMenu(expanded = sectorExpanded, onDismissRequest = { sectorExpanded = false }, modifier = Modifier.background(Color.White)) {
                     sectors.forEach { s ->
-                        DropdownMenuItem(text = { Text(s, color = Color.Black) }, onClick = { sector = s; sectorExpanded = false })
+                        DropdownMenuItem(text = { Text(s, color = Color.Black) }, onClick = { area = s; sectorExpanded = false })
                     }
                 }
             }
 
-            PublishInputFieldDesign("N° de trabajadores", numTrabajadores, keyboardType = KeyboardType.Number) { if (it.all { c -> c.isDigit() }) numTrabajadores = it }
-            PublishInputFieldDesign("N° de vacantes", numVacantes, keyboardType = KeyboardType.Number) { if (it.all { c -> c.isDigit() }) numVacantes = it }
-            PublishInputFieldDesign("Activo por (en días):", tiempoActivo, keyboardType = KeyboardType.Number) { if (it.all { c -> c.isDigit() }) tiempoActivo = it }
+            // UBICACIÓN (Adaptado a tus variables region y comuna)
+            LocationSelectorField(
+                label = "Región",
+                value = if (isLoadingStates) "Cargando..." else region,
+                isLoading = isLoadingStates,
+                isEnabled = states.isNotEmpty() || isLoadingStates,
+                onClick = {
+                    locationSearchQuery = ""
+                    showStateDialog = true
+                }
+            )
+
+            LocationSelectorField(
+                label = "Comuna",
+                value = if (isLoadingCities) "Cargando..." else comuna,
+                isLoading = isLoadingCities,
+                isEnabled = region.isNotEmpty(),
+                onClick = {
+                    locationSearchQuery = ""
+                    showCityDialog = true
+                }
+            )
+
+            // MODALIDAD (Usando el componente que creamos antes)
+            Text("Modalidad", color = Amarriloo, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
+            DropdownModalidad(
+                opcionSeleccionada = modalidadState,
+                onOpcionSeleccionada = { nuevaOpcion -> modalidadState = nuevaOpcion }
+            )
+
+            // FECHAS (Idealmente después podrías usar un DatePicker de Compose, por ahora como texto)
+            PublishInputFieldDesign("Fecha Inicio", fechaInicio, placeholder = "YYYY-MM-DD (Ej: 2024-07-01)") { fechaInicio = it }
+            PublishInputFieldDesign("Fecha Término", fechaFin, placeholder = "YYYY-MM-DD (Ej: 2024-10-01)") { fechaFin = it }
+
+            // NÚMEROS (Duración y Cupos)
+            PublishInputFieldDesign("Cupos disponibles", cuposDisponibles, keyboardType = KeyboardType.Number) { if (it.all { c -> c.isDigit() }) cuposDisponibles = it }
+            PublishInputFieldDesign("Duración de práctica (en días)", duracionDias, keyboardType = KeyboardType.Number) { if (it.all { c -> c.isDigit() }) duracionDias = it }
 
             Spacer(modifier = Modifier.height(32.dp))
             HorizontalDivider(color = Color.White.copy(alpha = 0.3f))
             Spacer(modifier = Modifier.height(16.dp))
-            
+
+            // PREGUNTAS (Se mantiene igual)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -190,7 +219,7 @@ fun CompanyPublishOfferPage(onBack: () -> Unit, onPublishSuccess: () -> Unit) {
                 Text(text = "Preguntas de postulación (Opcional)", color = Amarriloo, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 IconButton(onClick = { questions.add("") }) { Icon(Icons.Default.Add, null, tint = Amarriloo) }
             }
-            
+
             questions.forEachIndexed { i, q ->
                 Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(value = q, onValueChange = { questions[i] = it }, modifier = Modifier.weight(1f), textStyle = TextStyle(color = Color.White, fontSize = 16.sp))
@@ -203,7 +232,48 @@ fun CompanyPublishOfferPage(onBack: () -> Unit, onPublishSuccess: () -> Unit) {
             ButtonClass(
                 modifier = Modifier.fillMaxWidth(),
                 Texto = "Crear nueva oferta",
-                onClick = onPublishSuccess
+                onClick = {
+                    val nuevaOferta = OfertaPractica(
+                        id_empresa = UserSession.idEmpresaConectada ?: "", // <-- Asegúrate de que esta línea exista y tenga el ?: ""
+                        titulo = titulo,
+                        descripcion = descripcion,
+                        requisitos = requisitos,
+                        region = region,
+                        comuna = comuna,
+                        area = area,
+                        duracion_dias = duracionDias.toIntOrNull() ?: 0,
+                        fecha_inicio = fechaInicio,
+                        fecha_fin = fechaFin,
+                        modalidad = modalidadState,
+                        cupos_disponibles = cuposDisponibles.toIntOrNull() ?: 1,
+                        pago_o_beneficios = pagoOBeneficios,
+                        preguntas_postulacion = questions.toList()
+                    )
+                    scope.launch(Dispatchers.IO) {
+                        try {
+                            // Llamamos a la función publicarPractica que agregaste a tu ApiService
+                            val response = RetrofitClient.apiService.publicarPractica(nuevaOferta)
+
+                            withContext(Dispatchers.Main) {
+                                if (response.isSuccessful) {
+                                    // Si sale bien, mostramos tu diálogo de éxito
+                                    showSuccessDialog = true
+                                    // También podrías llamar a onPublishSuccess() aquí si prefieres
+                                } else {
+                                    // Si hay un error 400 o 500, le avisamos a la empresa
+                                    mensajeError = "Error al publicar la oferta: ${response.code()}"
+                                }
+                            }
+                        } catch (e: Exception) {
+                            withContext(Dispatchers.Main) {
+                                // Si el servidor está apagado o hay problema de red
+                                mensajeError = "Error de conexión. Verifica que el servidor esté encendido."
+                            }
+                        }
+                    }
+
+                    onPublishSuccess()
+                }
             )
             Spacer(modifier = Modifier.height(40.dp))
         }
@@ -211,23 +281,29 @@ fun CompanyPublishOfferPage(onBack: () -> Unit, onPublishSuccess: () -> Unit) {
 
     if (showStateDialog) {
         LocationSearchDialog(
-            title = "Seleccionar Ciudad/Región",
+            title = "Seleccionar Región",
             list = states,
             query = locationSearchQuery,
             onQueryChange = { locationSearchQuery = it },
-            onSelect = { selectedState = it; showStateDialog = false },
+            onSelect = { region = it; showStateDialog = false },
             onDismiss = { showStateDialog = false }
         )
     }
-    
+
     if (showCityDialog) {
         LocationSearchDialog(
-            title = "Seleccionar Comuna/Localidad",
+            title = "Seleccionar Comuna",
             list = cities,
             query = locationSearchQuery,
             onQueryChange = { locationSearchQuery = it },
-            onSelect = { selectedCity = it; showCityDialog = false },
+            onSelect = { comuna = it; showCityDialog = false },
             onDismiss = { showCityDialog = false }
         )
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun CompanyPublishOfferPagePreview() {
+    CompanyPublishOfferPage(onBack = {}, onPublishSuccess = {})
 }

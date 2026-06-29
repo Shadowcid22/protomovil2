@@ -19,11 +19,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +45,8 @@ import androidx.core.app.NotificationCompat
 import com.example.desarrolloappmobili.R
 import com.example.desarrolloappmobili.ui.theme.*
 import java.text.Normalizer
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 @Composable
 fun BackgroundWrapper(content: @Composable ColumnScope.() -> Unit) {
@@ -534,5 +539,103 @@ fun PublishInputFieldDesign(label: String, value: String, placeholder: String = 
                 unfocusedTextColor = Color.White
             )
         )
+    }
+}
+
+@Composable
+fun SuccessRegistrationDialog(onDismiss: () -> Unit) {
+    val textColor = if (isSystemInDarkTheme()) Color.White else Color.Black
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            Button(
+                onClick = onDismiss,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Ok", fontWeight = FontWeight.Bold, color = textColor)
+            }
+        },
+        icon = {
+            Icon(
+                Icons.Default.CheckCircle,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(80.dp)
+            )
+        },
+        title = {
+            Text(
+                text = "¡Registro Exitoso!",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = textColor
+            )
+        },
+        text = {
+            Text(
+                text = "Tu cuenta ha sido creada correctamente. Ahora puedes iniciar sesión.",
+                fontSize = 16.sp,
+                textAlign = TextAlign.Center,
+                color = textColor
+            )
+        },
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(24.dp)
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DropdownModalidad(
+    opcionSeleccionada: String,
+    onOpcionSeleccionada: (String) -> Unit
+) {
+    // Estas son las opciones EXACTAS que espera tu Node.js (en minúsculas)
+    val opciones = listOf("presencial", "remota", "mixta")
+
+    // Estado para saber si el menú está abierto o cerrado
+    var expandido by remember { mutableStateOf(false) }
+
+    ExposedDropdownMenuBox(
+        expanded = expandido,
+        onExpandedChange = { expandido = !expandido }
+    ) {
+        // El campo de texto que el usuario ve
+        OutlinedTextField(
+            // Capitalizamos la primera letra solo para que se vea bonito en pantalla ("Presencial")
+            value = opcionSeleccionada.replaceFirstChar { it.uppercase() },
+            onValueChange = {},
+            readOnly = true, // Bloqueamos el teclado para que no puedan escribir
+            label = { Text("Modalidad de la Práctica") },
+            trailingIcon = {
+                ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandido)
+            },
+            colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
+            modifier = Modifier
+                .menuAnchor() // Necesario en Material 3 para anclar el menú al campo
+                .fillMaxWidth()
+        )
+
+        // Las opciones que se despliegan
+        ExposedDropdownMenu(
+            expanded = expandido,
+            onDismissRequest = { expandido = false }
+        ) {
+            opciones.forEach { opcion ->
+                DropdownMenuItem(
+                    text = { Text(opcion.replaceFirstChar { it.uppercase() }) },
+                    onClick = {
+                        // Cuando hacen clic, enviamos la palabra en minúscula a tu variable principal
+                        onOpcionSeleccionada(opcion)
+                        expandido = false // Cerramos el menú
+                    }
+                )
+            }
+        }
     }
 }

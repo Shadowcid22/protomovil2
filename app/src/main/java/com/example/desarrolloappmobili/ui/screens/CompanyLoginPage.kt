@@ -1,5 +1,6 @@
 package com.example.desarrolloappmobili.ui.screens
 
+import android.util.Log.e
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -19,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,12 +32,24 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.desarrolloappmobili.data.UserSession
+import com.example.desarrolloappmobili.models.LoginRequest
+import com.example.desarrolloappmobili.models.loginEmpresaRequest
+
+import com.example.desarrolloappmobili.models.RetrofitClient
 import com.example.desarrolloappmobili.ui.theme.Amarriloo
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
-fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
-    var email by remember { mutableStateOf("") }
+fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit,onRegisterClick: () -> Unit) {
+    val scope = rememberCoroutineScope()
+
+    var rut by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var mensajeError by remember { mutableStateOf("") }
+
 
     BackgroundWrapper {
         Box(modifier = Modifier.fillMaxWidth().padding(top = 40.dp, start = 16.dp)) {
@@ -63,12 +78,12 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
                 .padding(32.dp),
             horizontalAlignment = Alignment.Start
         ) {
-            Text("Correo electrónico", fontWeight = FontWeight.Bold, color = Amarriloo)
+            Text("Rut de Empresa", fontWeight = FontWeight.Bold, color = Amarriloo)
             OutlinedTextField(
-                value = email,
-                onValueChange = { email = it },
+                value = rut,
+                onValueChange = { rut = it },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Ingrese su correo") },
+                placeholder = { Text("Ingrese el Rut de Empresa") },
                 textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Amarriloo,
@@ -97,6 +112,10 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
             )
 
             Spacer(modifier = Modifier.height(8.dp))
+            if (mensajeError.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(text = mensajeError, color = MaterialTheme.colorScheme.error, fontSize = 14.sp)
+            }
 
             Text(
                 "¿Has olvidado la contraseña?",
@@ -111,15 +130,47 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit) {
                 color = Amarriloo,
                 fontSize = 12.sp,
                 textDecoration = TextDecoration.Underline,
-                modifier = Modifier.clickable { /* Handle register */ }
+                modifier = Modifier.clickable { onRegisterClick() }
             )
 
             Spacer(modifier = Modifier.height(32.dp))
 
             ButtonClass(
-                onClick = { onLoginsuccess() },
-                modifier = Modifier,
-                Texto = "Ingresar")
+                onClick = {
+                    if (rut.isEmpty() || password.isEmpty()) {
+                        mensajeError = "Por favor, completa todos los campos"
+                        return@ButtonClass
+                    }
+                    mensajeError = ""
+                    scope.launch(Dispatchers.IO) {
+                        try {
+                            val response = RetrofitClient.apiService.loginEmpresa(
+                                loginEmpresaRequest(rut , password)
+                            )
+                            withContext(Dispatchers.Main) {
+                                if (response.isSuccessful) {onLoginsuccess()
+                                val cuerpoRespuesta = response.body()
+                                UserSession.idEmpresaConectada = cuerpoRespuesta?.id_empresa
+                                }
+                                else {
+                                    mensajeError = when(response.code()) {
+                                        404 -> "Correo no registrado"
+                                        401 -> "Contraseña incorrecta"
+                                        else -> "Error: ${response.code()}"
+                                    }
+                                }
+                            }
+                        } catch (e: Exception) {
+                            withContext(Dispatchers.Main) {
+                                mensajeError = "Error de conexión. Verifica la IP del servidor."
+                                println("ERROR: ${e.localizedMessage}")
+                            }
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                Texto = "Ingresar"
+            )
 
         }
     }

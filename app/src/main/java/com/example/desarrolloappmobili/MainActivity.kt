@@ -34,6 +34,7 @@ enum class LoginScreen {
     StudentSettings,
     StudentNotifications,
     StudentRegister,
+    CompanyRegister,
     CompanySettings,
     CompanyNotifications,
     CompanyPublishOffer,
@@ -62,6 +63,11 @@ fun AppNavigation() {
         LoginScreen.CompanyLogin -> CompanyLoginPage(
             onBack = { currentScreen = LoginScreen.Selection },
             onLoginsuccess = { currentScreen = LoginScreen.CompanyHome }
+            ,onRegisterClick = { currentScreen = LoginScreen.CompanyRegister }
+        )
+        LoginScreen.CompanyRegister -> CompanyRegister(
+            onBack = { currentScreen = LoginScreen.CompanyLogin },
+            onRegisterSuccess = { currentScreen = LoginScreen.CompanyLogin }
         )
 
         LoginScreen.StudentHome -> StudentHomePage(
@@ -113,7 +119,7 @@ fun AppNavigation() {
 
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+fun AplicationPreview() {
     DesarrolloAppMobilITheme {
         AppNavigation()
     }

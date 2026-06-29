@@ -20,13 +20,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.desarrolloappmobili.ui.theme.Amarriloo
-import com.example.desarrolloappmobili.models.ofertaPractica
+import com.example.desarrolloappmobili.models.OfertaPractica
 
 @Composable
 fun CompanyViewOffersPage(onBack: () -> Unit) {
     // Simulación de datos (En el futuro esto vendrá de tu API o base de datos)
-    val activeOffers = remember { mutableStateListOf<ofertaPractica>() }
-    val finishedOffers = remember { mutableStateListOf<ofertaPractica>() }
+    val activeOffers = remember { mutableStateListOf<OfertaPractica>() }
+    val finishedOffers = remember { mutableStateListOf<OfertaPractica>() }
 
     BackgroundWrapper {
         Row(
