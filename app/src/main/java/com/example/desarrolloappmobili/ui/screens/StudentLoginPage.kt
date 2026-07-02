@@ -124,7 +124,11 @@ fun StudentLoginPage(onBack: () -> Unit, onLoginSuccess: () -> Unit, onRegisterC
                                         SessionManager.guardarSesionEstudiante(
                                             id = usuario.id_estudiante,
                                             nombre = usuario.nombre,
-                                            correo = usuario.correo
+                                            correo = usuario.correo,
+                                            especialidad = usuario.especialidad ?: "Estudiante",
+                                            rut = usuario.rut,
+                                            telefono = "No registrado", // Si el backend no envía teléfono, usa un placeholder
+                                            colegio = "No registrado"
                                         )
                                     }
                                 } else {

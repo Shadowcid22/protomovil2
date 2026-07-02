@@ -19,7 +19,6 @@ data class Empresa(
     val contrasena: String,
 )
 
-// Cambiado para enviar 'rut_empresa' exactamente como lo espera el servidor
 data class loginEmpresaRequest(
     @SerializedName("rut_empresa") val rut_empresa: String,
     @SerializedName("contrasena") val contrasena: String
@@ -31,8 +30,8 @@ data class LoginEmpresaResponse(
 )
 
 data class UsuarioDataEmpresa(
-    @SerializedName("nombre_empresa") val nombre_empresa: String?,
-    @SerializedName("correo_contacto") val correo_contacto: String?,
+    @SerializedName("nombre") val nombre: String?, // Nombre de la empresa (Shadow Garden)
+    @SerializedName("correo") val correo: String?, // Correo de contacto
     @SerializedName("rut_empresa") val rut_empresa: String?,
     @SerializedName("id_empresa") val id_empresa_api: String?,
     @SerializedName("_id") val _id: String?

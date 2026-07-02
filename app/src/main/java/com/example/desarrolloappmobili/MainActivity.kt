@@ -10,6 +10,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.desarrolloappmobili.data.SessionManager
+import com.example.desarrolloappmobili.data.UserSession
 import com.example.desarrolloappmobili.ui.screens.*
 import com.example.desarrolloappmobili.ui.theme.DesarrolloAppMobilITheme
 
@@ -71,7 +73,10 @@ fun AppNavigation() {
         )
 
         LoginScreen.StudentHome -> StudentHomePage(
-            onLogout = { currentScreen = LoginScreen.Selection },
+            onLogout = { 
+                SessionManager.cerrarSesion()
+                currentScreen = LoginScreen.Selection 
+            },
             onSettingsClick = { currentScreen = LoginScreen.StudentSettings },
             onNotificationsClick = { currentScreen = LoginScreen.StudentNotifications }
         )
@@ -85,7 +90,10 @@ fun AppNavigation() {
         )
 
         LoginScreen.CompanyHome -> CompanyHomePage(
-            onLogout = { currentScreen = LoginScreen.Selection },
+            onLogout = { 
+                UserSession.cerrarSesion()
+                currentScreen = LoginScreen.Selection 
+            },
             onSettingsClick = { currentScreen = LoginScreen.CompanySettings },
             onNotificationsClick = { currentScreen = LoginScreen.CompanyNotifications },
             onPublishOfferClick = { currentScreen = LoginScreen.CompanyPublishOffer },

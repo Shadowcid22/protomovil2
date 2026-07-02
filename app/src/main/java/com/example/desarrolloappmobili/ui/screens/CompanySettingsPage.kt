@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.desarrolloappmobili.data.UserSession
 import com.example.desarrolloappmobili.ui.theme.Amarriloo
 
 @Composable
@@ -25,6 +26,11 @@ fun CompanySettingsPage(onBack: () -> Unit) {
     var showVerificationDialog by remember { mutableStateOf(false) }
     var verificationStatus by remember { mutableStateOf("No definido") }
     val textColor = if (isSystemInDarkTheme()) Color.White else Color.Black
+    
+    val nombreEmpresa = UserSession.nombre_empresa ?: "Empresa"
+    val nombreUsuario = UserSession.nombre_usuario_empresa ?: "Usuario"
+    val rutEmpresa = UserSession.rut_empresa ?: "RUT No registrado"
+    val correoEmpresa = UserSession.correo_empresa ?: "Correo No registrado"
 
     BackgroundWrapper {
         // Barra superior con botón volver
@@ -65,7 +71,7 @@ fun CompanySettingsPage(onBack: () -> Unit) {
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "¡Hola <NombreUsuario>!",
+                text = "¡Hola $nombreUsuario!",
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Medium,
                 color = Color.White
@@ -80,6 +86,14 @@ fun CompanySettingsPage(onBack: () -> Unit) {
                 onClick = { showVerificationDialog = true }
             )
 
+            Spacer(modifier = Modifier.height(16.dp))
+
+            SettingsButton(
+                icon = Icons.Default.Email,
+                text = correoEmpresa,
+                onClick = { }
+            )
+            
             Spacer(modifier = Modifier.height(16.dp))
 
             SettingsButton(
@@ -99,8 +113,16 @@ fun CompanySettingsPage(onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
+                    Text(text = "RUT:", color = Color.White, fontSize = 14.sp)
+                    Text(text = rutEmpresa, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
                     Text(text = "Empresa:", color = Color.White, fontSize = 14.sp)
-                    Text(text = "<NombreEmpresa>", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(text = nombreEmpresa, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(

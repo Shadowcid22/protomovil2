@@ -2,15 +2,11 @@ package com.example.desarrolloappmobili.models
 
 import okhttp3.ResponseBody
 import retrofit2.Response
-import retrofit2.http.Body
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.PUT
-import retrofit2.http.Path
+import retrofit2.http.*
 
 interface ApiService {
 
-    // --- RUTAS DE ESTUDIANTE ---
+    // --- ESTUDIANTE ---
     @POST("api/estudiantes")
     suspend fun registrarEstudiante(@Body estudiante: Estudiante): Response<RegisterResponse>
 
@@ -20,8 +16,15 @@ interface ApiService {
     @GET("api/practicas")
     suspend fun getTodasLasPracticas(): Response<List<OfertaPractica>>
 
+    @POST("api/postulaciones")
+    suspend fun registrarPostulacion(@Body postulacion: Postulacion): Response<ResponseBody>
 
-    // --- RUTAS DE EMPRESA ---
+    @GET("api/postulaciones/estudiante/{id_estudiante}")
+    suspend fun getPostulacionesPorEstudiante(
+        @Path("id_estudiante") idEstudiante: String
+    ): Response<List<Postulacion>>
+
+    // --- EMPRESA ---
     @POST("api/empresas")
     suspend fun registrarEmpresa(@Body empresa: Empresa): Response<RegisterResponse>
 
@@ -41,13 +44,16 @@ interface ApiService {
         @Path("id") idOferta: String,
         @Body oferta: OfertaPractica
     ): Response<ResponseBody>
-    @POST("api/postulaciones")
-    suspend fun registrarPostulacion(@Body postulacion: PostulacionRequest): Response<PostulacionResponse>
 
-    @GET("api/postulaciones/estudiante/{id_estudiante}")
-    suspend fun getPostulacionesPorEstudiante(
-        @Path("id_estudiante") idEstudiante: String
-    ): Response<List<PostulacionResponse>>
+    @DELETE("api/practicas/{id}")
+    suspend fun deleteOffer(
+        @Path("id") idOferta: String
+    ): Response<ResponseBody>
+
+    @GET("api/postulaciones/empresa/{id_empresa}")
+    suspend fun getPostulacionesPorEmpresa(
+        @Path("id_empresa") idEmpresa: String
+    ): Response<List<Postulacion>>
 }
 
 data class RegisterResponse(

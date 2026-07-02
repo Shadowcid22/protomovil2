@@ -1,6 +1,5 @@
 package com.example.desarrolloappmobili.ui.screens
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -26,22 +25,19 @@ import com.example.desarrolloappmobili.data.UserSession
 import com.example.desarrolloappmobili.models.RetrofitClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.collections.emptyList
-
 
 @Composable
 fun CompanyViewOffersPage(onBack: () -> Unit) {
-    // Simulación de datos (En el futuro esto vendrá de tu API o base de datos)
     val activeOffers = remember { mutableStateListOf<OfertaPractica>() }
     val finishedOffers = remember { mutableStateListOf<OfertaPractica>() }
     var isLoading by remember { mutableStateOf(true) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
-
+    
+    var selectedOfferForInfo by remember { mutableStateOf<OfertaPractica?>(null) }
+    var showInfoDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         val idEmpresa = UserSession.id_empresa
-        println("DEBUG_VIEW: Cargando ofertas para empresa: '$idEmpresa'")
-        
         if (idEmpresa != null) {
             try {
                 val response = withContext(Dispatchers.IO) {
@@ -49,29 +45,23 @@ fun CompanyViewOffersPage(onBack: () -> Unit) {
                 }
                 if (response.isSuccessful) {
                     val offers = response.body() ?: emptyList()
-                    println("DEBUG_VIEW: Ofertas recibidas: ${offers.size}")
                     activeOffers.clear()
                     finishedOffers.clear()
                     activeOffers.addAll(offers.filter { it.estado == "abierta" })
                     finishedOffers.addAll(offers.filter { it.estado != "abierta" })
-                    println("DEBUG_VIEW: Activas: ${activeOffers.size}, Finalizadas: ${finishedOffers.size}")
                 } else {
-                    println("DEBUG_VIEW: Error API ${response.code()} - ${response.errorBody()?.string()}")
                     errorMessage = "Error al obtener las ofertas: ${response.code()}"
                 }
             } catch (e: Exception) {
-                println("DEBUG_VIEW: Excepción: ${e.message}")
                 errorMessage = "Error de conexión: ${e.message}"
             } finally {
                 isLoading = false
             }
         } else {
-            println("DEBUG_VIEW: id_empresa es NULL en UserSession")
-            errorMessage = "No se ha iniciado sesión correctamente (ID faltante)."
+            errorMessage = "No se ha iniciado sesión correctamente."
             isLoading = false
         }
     }
-
 
     BackgroundWrapper {
         Row(
@@ -99,7 +89,6 @@ fun CompanyViewOffersPage(onBack: () -> Unit) {
             Spacer(modifier = Modifier.width(48.dp))
         }
 
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -108,7 +97,6 @@ fun CompanyViewOffersPage(onBack: () -> Unit) {
             horizontalAlignment = Alignment.Start
         ) {
             Spacer(modifier = Modifier.height(32.dp))
-
 
             if (isLoading) {
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -126,44 +114,52 @@ fun CompanyViewOffersPage(onBack: () -> Unit) {
                 OfferSectionHeader(
                     title = "Activas",
                     count = activeOffers.size,
-                    indicatorColor = Color(0xFF4CAF50) // Verde
+                    indicatorColor = Color(0xFF4CAF50)
                 )
-
 
                 if (activeOffers.isEmpty()) {
                     EmptySectionMessage("Actualmente no se encuentran\nofertas activas.")
                 } else {
                     activeOffers.forEach { offer ->
-                        OfferPlaceholderCard(offer.titulo, onClick = {})
+                        OfferPlaceholderCard(offer.titulo, onClick = {
+                            selectedOfferForInfo = offer
+                            showInfoDialog = true
+                        })
                     }
                 }
 
-
                 Spacer(modifier = Modifier.height(40.dp))
-
 
                 // Sección Finalizadas
                 OfferSectionHeader(
                     title = "Finalizadas",
                     count = finishedOffers.size,
-                    indicatorColor = Color(0xFFF44336) // Rojo
+                    indicatorColor = Color(0xFFF44336)
                 )
-
 
                 if (finishedOffers.isEmpty()) {
                     EmptySectionMessage("Actualmente no se encuentran\nofertas finalizadas.")
                 } else {
                     finishedOffers.forEach { offer ->
-                        OfferPlaceholderCard(offer.titulo, onClick = {})
+                        OfferPlaceholderCard(offer.titulo, onClick = {
+                            selectedOfferForInfo = offer
+                            showInfoDialog = true
+                        })
                     }
                 }
             }
 
             Spacer(modifier = Modifier.height(40.dp))
         }
+        
+        if (showInfoDialog && selectedOfferForInfo != null) {
+            OfertaInfoDialog(
+                offer = selectedOfferForInfo!!,
+                onDismiss = { showInfoDialog = false }
+            )
+        }
     }
 }
-
 
 @Composable
 fun OfferSectionHeader(title: String, count: Int, indicatorColor: Color) {
@@ -195,7 +191,6 @@ fun OfferSectionHeader(title: String, count: Int, indicatorColor: Color) {
     }
 }
 
-
 @Composable
 fun EmptySectionMessage(message: String) {
     Box(
@@ -215,4 +210,3 @@ fun EmptySectionMessage(message: String) {
         )
     }
 }
-

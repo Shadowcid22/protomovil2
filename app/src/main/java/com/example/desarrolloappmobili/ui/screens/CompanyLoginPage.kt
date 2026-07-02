@@ -1,7 +1,5 @@
 package com.example.desarrolloappmobili.ui.screens
 
-import android.content.Intent
-import android.util.Log.e
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,9 +32,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.desarrolloappmobili.data.UserSession
-import com.example.desarrolloappmobili.models.LoginRequest
 import com.example.desarrolloappmobili.models.loginEmpresaRequest
-
 import com.example.desarrolloappmobili.models.RetrofitClient
 import com.example.desarrolloappmobili.ui.theme.Amarriloo
 import kotlinx.coroutines.Dispatchers
@@ -44,13 +40,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit,onRegisterClick: () -> Unit) {
+fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit, onRegisterClick: () -> Unit) {
     val scope = rememberCoroutineScope()
 
     var rut by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var mensajeError by remember { mutableStateOf("") }
-
 
     BackgroundWrapper {
         Box(modifier = Modifier.fillMaxWidth().padding(top = 40.dp, start = 16.dp)) {
@@ -67,7 +62,7 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit,onRegisterCl
         AppLogo(modifier = Modifier.size(120.dp))
         Spacer(modifier = Modifier.height(10.dp))
         Text(
-            "Bienvenido/a",
+            "Acceso Empresa",
             fontSize = 24.sp,
             fontWeight = FontWeight.Medium,
             color = Amarriloo
@@ -79,12 +74,12 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit,onRegisterCl
                 .padding(32.dp),
             horizontalAlignment = Alignment.Start
         ) {
-            Text("Rut de Empresa", fontWeight = FontWeight.Bold, color = Amarriloo)
+            Text("RUT de Empresa", fontWeight = FontWeight.Bold, color = Amarriloo)
             OutlinedTextField(
                 value = rut,
                 onValueChange = { rut = it },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Ingrese el Rut de Empresa") },
+                placeholder = { Text("Ej: 12.345.678-9") },
                 textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Amarriloo,
@@ -102,7 +97,7 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit,onRegisterCl
                 onValueChange = { password = it },
                 modifier = Modifier.fillMaxWidth(),
                 visualTransformation = PasswordVisualTransformation(),
-                placeholder = { Text("Ingrese su contraseña") },
+                placeholder = { Text("********") },
                 textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Amarriloo,
@@ -112,22 +107,15 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit,onRegisterCl
                 )
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
             if (mensajeError.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(text = mensajeError, color = MaterialTheme.colorScheme.error, fontSize = 14.sp)
             }
 
-            Text(
-                "¿Has olvidado la contraseña?",
-                color = Amarriloo,
-                fontSize = 12.sp,
-                textDecoration = TextDecoration.Underline,
-                modifier = Modifier.clickable { /* Handle recovery */ }
-            )
+            Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                "Registrarse",
+                "Regístrarse",
                 color = Amarriloo,
                 fontSize = 12.sp,
                 textDecoration = TextDecoration.Underline,
@@ -139,7 +127,7 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit,onRegisterCl
             ButtonClass(
                 onClick = {
                     if (rut.isEmpty() || password.isEmpty()) {
-                        mensajeError = "Por favor, completa todos los campos"
+                        mensajeError = "Completa todos los campos"
                         return@ButtonClass
                     }
                     mensajeError = ""
@@ -150,19 +138,27 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit,onRegisterCl
                             )
                             withContext(Dispatchers.Main) {
                                 if (response.isSuccessful) {
-                                    val cuerpoRespuesta = response.body()
-                                    val idRecuperado = cuerpoRespuesta?.usuario?.obtenerId()
+                                    val usuario = response.body()?.usuario
+                                    val id = usuario?.obtenerId()
+                                    val nombre = usuario?.nombre ?: "Empresa"
+                                    val rutE = usuario?.rut_empresa ?: rut
+                                    val correo = usuario?.correo ?: ""
 
-                                    if (idRecuperado != null && idRecuperado.isNotBlank()) {
-                                        UserSession.id_empresa = idRecuperado
-                                        println("DEBUG_LOGIN: ID capturado -> $idRecuperado")
+                                    if (!id.isNullOrBlank()) {
+                                        UserSession.guardarSesionEmpresa(
+                                            id = id,
+                                            nombreEmpresa = nombre,
+                                            nombreUsuario = nombre,
+                                            rut = rutE,
+                                            correo = correo
+                                        )
                                         onLoginsuccess()
                                     } else {
-                                        mensajeError = "ID de empresa no encontrado en la respuesta."
+                                        mensajeError = "No se pudo obtener el ID del servidor."
                                     }
                                 } else {
                                     mensajeError = when(response.code()) {
-                                        404 -> "RUT no encontrado"
+                                        404 -> "Empresa no encontrada"
                                         401 -> "Contraseña incorrecta"
                                         else -> "Error: ${response.code()}"
                                     }
@@ -170,8 +166,7 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit,onRegisterCl
                             }
                         } catch (e: Exception) {
                             withContext(Dispatchers.Main) {
-                                mensajeError = "Error de conexión. Verifica la IP del servidor."
-                                println("ERROR: ${e.localizedMessage}")
+                                mensajeError = "Error de conexión con el servidor."
                             }
                         }
                     }

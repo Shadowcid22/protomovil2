@@ -37,113 +37,132 @@ import kotlinx.coroutines.Dispatchers
 @Composable
 fun CompanyEditOfferPage(onBack: () -> Unit, onEditSuccess: () -> Unit) {
     val scope = rememberCoroutineScope()
+    
+    val companyOffers = remember { mutableStateListOf<OfertaPractica>() }
     var currentOffer by remember { mutableStateOf<OfertaPractica?>(null) }
-    var isLoadingOffer by remember { mutableStateOf(true) }
+    var isLoading by remember { mutableStateOf(true) }
+    var mensajeError by remember { mutableStateOf("") }
 
+    // Estados del formulario
     var titulo by remember { mutableStateOf("") }
     var descripcion by remember { mutableStateOf("") }
     var requisitos by remember { mutableStateOf("") }
     var pagoOBeneficios by remember { mutableStateOf("") }
     var fechaInicio by remember { mutableStateOf("") }
     var fechaFin by remember { mutableStateOf("") }
-
-    var selectedCountry by remember { mutableStateOf("Chile") }
     var region by remember { mutableStateOf("") }
     var comuna by remember { mutableStateOf("") }
-
     var area by remember { mutableStateOf("") }
     var modalidadState by remember { mutableStateOf("presencial") }
     var duracionDias by remember { mutableStateOf("") }
     var cuposDisponibles by remember { mutableStateOf("") }
 
-    var deleteSelection by remember { mutableStateOf(false) } // false = No, true = Si
-    var mensajeError by remember { mutableStateOf("") }
+    var deleteSelection by remember { mutableStateOf(false) }
+    var showSuccessDialog by remember { mutableStateOf(false) }
+    var showDeleteConfirmDialog by remember { mutableStateOf(false) }
 
+    // Diálogos y Menús
     var sectorExpanded by remember { mutableStateOf(false) }
     var showStateDialog by remember { mutableStateOf(false) }
     var showCityDialog by remember { mutableStateOf(false) }
     var locationSearchQuery by remember { mutableStateOf("") }
-    
-    var showSuccessDialog by remember { mutableStateOf(false) }
-
-    val sectors = listOf(
-        "Gastronomía", "Programación", "Electricidad", "Construcción",
-        "Forestal", "Electrónica", "Telecomunicaciones", "Minería",
-        "Química industrial", "Gráfica", "Contabilidad", "Enfermería"
-    )
-
+    val sectors = listOf("Gastronomía", "Programación", "Electricidad", "Construcción", "Forestal", "Electrónica", "Telecomunicaciones", "Minería", "Química industrial", "Gráfica", "Contabilidad", "Enfermería")
     var states by remember { mutableStateOf<List<String>>(emptyList()) }
     var cities by remember { mutableStateOf<List<String>>(emptyList()) }
     var isLoadingStates by remember { mutableStateOf(false) }
     var isLoadingCities by remember { mutableStateOf(false) }
 
+    // Sincronizar estados cuando se selecciona una oferta
+    LaunchedEffect(currentOffer) {
+        currentOffer?.let { offer ->
+            titulo = offer.titulo
+            descripcion = offer.descripcion
+            requisitos = offer.requisitos
+            pagoOBeneficios = offer.pago_o_beneficios
+            fechaInicio = offer.fecha_inicio
+            fechaFin = offer.fecha_fin
+            region = offer.region
+            comuna = offer.comuna
+            area = offer.area
+            modalidadState = offer.modalidad
+            duracionDias = offer.duracion_dias.toString()
+            cuposDisponibles = offer.cupos_disponibles.toString()
+            deleteSelection = false
+        }
+    }
+
+    // Función para refrescar lista
+    val refreshOffers: suspend () -> Unit = {
+        val idEmpresa = UserSession.id_empresa
+        if (idEmpresa != null) {
+            try {
+                val response = RetrofitClient.apiService.getPracticasPorEmpresa(idEmpresa)
+                if (response.isSuccessful) {
+                    companyOffers.clear()
+                    companyOffers.addAll(response.body() ?: emptyList())
+                }
+            } catch (e: Exception) {
+                mensajeError = "Error al conectar con servidor"
+            } finally {
+                isLoading = false
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        refreshOffers()
+        // Cargar regiones iniciales
+        isLoadingStates = true
+        states = LocationData.getStatesByCountry("Chile")
+        isLoadingStates = false
+    }
+
+    // Cargar ciudades cuando cambia la región
+    LaunchedEffect(region) {
+        if (region.isNotEmpty()) {
+            isLoadingCities = true
+            cities = LocationData.getCitiesByState("Chile", region)
+            isLoadingCities = false
+        }
+    }
+
     if (showSuccessDialog) {
         SuccessActionDialog(
-            title = "¡Cambios Guardados!",
-            message = "La información de la práctica ha sido actualizada correctamente.",
+            title = "¡Éxito!",
+            message = "La oferta ha sido actualizada correctamente.",
             onDismiss = {
                 showSuccessDialog = false
-                onEditSuccess()
+                currentOffer = null // Volver a la lista
+                scope.launch { refreshOffers() }
             }
         )
     }
 
-    // Cargar datos de la oferta al iniciar
-    LaunchedEffect(Unit) {
-        val idEmpresa = UserSession.id_empresa
-        println("DEBUG_EDIT: Intentando cargar oferta para empresa: '$idEmpresa'")
-        
-        if (idEmpresa != null) {
-            try {
-                val response = RetrofitClient.apiService.getPracticasPorEmpresa(idEmpresa)
-                if (response.isSuccessful && response.body()?.isNotEmpty() == true) {
-                    val offer = response.body()!!.first() 
-                    println("DEBUG_EDIT: Oferta cargada: ${offer.titulo} (ID: ${offer.id_practica})")
-                    currentOffer = offer
-                    titulo = offer.titulo
-                    descripcion = offer.descripcion
-                    requisitos = offer.requisitos
-                    pagoOBeneficios = offer.pago_o_beneficios
-                    fechaInicio = offer.fecha_inicio
-                    fechaFin = offer.fecha_fin
-                    area = offer.area
-                    duracionDias = offer.duracion_dias.toString()
-                    cuposDisponibles = offer.cupos_disponibles.toString()
-                    comuna = offer.comuna ?: ""
-                    region = offer.region ?: ""
-                    modalidadState = offer.modalidad
-                } else {
-                    println("DEBUG_EDIT: No se encontraron ofertas o error ${response.code()}")
+    if (showDeleteConfirmDialog) {
+        StyledAlertDialog(
+            title = "Eliminar Oferta",
+            message = "¿Deseas eliminar permanentemente esta publicación?",
+            confirmText = "Eliminar",
+            onConfirm = {
+                showDeleteConfirmDialog = false
+                currentOffer?.id_practica?.let { id ->
+                    scope.launch(Dispatchers.IO) {
+                        try {
+                            val response = RetrofitClient.apiService.deleteOffer(id)
+                            withContext(Dispatchers.Main) {
+                                if (response.isSuccessful) showSuccessDialog = true
+                                else mensajeError = "Error al eliminar"
+                            }
+                        } catch (e: Exception) {
+                            withContext(Dispatchers.Main) { mensajeError = "Error de conexión" }
+                        }
+                    }
                 }
-            } catch (e: Exception) {
-                println("DEBUG_EDIT: Excepción: ${e.message}")
-                mensajeError = "Error al cargar datos"
-            } finally {
-                isLoadingOffer = false
-            }
-        } else {
-            println("DEBUG_EDIT: id_empresa es NULL")
-            isLoadingOffer = false
-        }
-    }
-
-    LaunchedEffect(selectedCountry) {
-        states = emptyList()
-        if (selectedCountry.length >= 3) {
-            isLoadingStates = true
-            delay(800)
-            states = LocationData.getStatesByCountry(selectedCountry.trim())
-            isLoadingStates = false
-        }
-    }
-
-    LaunchedEffect(region) {
-        cities = emptyList()
-        if (region.isNotEmpty()) {
-            isLoadingCities = true
-            cities = LocationData.getCitiesByState(selectedCountry.trim(), region)
-            isLoadingCities = false
-        }
+            },
+            onDismissRequest = { showDeleteConfirmDialog = false },
+            dismissText = "Cancelar",
+            onDismiss = { showDeleteConfirmDialog = false }
+        )
     }
 
     BackgroundWrapper {
@@ -151,198 +170,133 @@ fun CompanyEditOfferPage(onBack: () -> Unit, onEditSuccess: () -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(top = 40.dp, start = 16.dp, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Regresar",
-                    tint = Amarriloo,
-                    modifier = Modifier.size(32.dp)
-                )
+            IconButton(onClick = {
+                if (currentOffer == null) onBack()
+                else currentOffer = null
+            }) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Regresar", tint = Amarriloo, modifier = Modifier.size(32.dp))
             }
-            Text(text = "Ingrese los cambios", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Amarriloo, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+            Text(
+                text = if (currentOffer == null) "Selecciona Oferta" else "Editar Práctica",
+                fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Amarriloo,
+                modifier = Modifier.weight(1f), textAlign = TextAlign.Center
+            )
             Spacer(modifier = Modifier.width(48.dp))
         }
 
-        if (isLoadingOffer) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        if (isLoading) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = Amarriloo)
             }
-        } else {
+        } else if (currentOffer == null) {
+            // MOSTRAR LISTA DE SELECCIÓN
             Column(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp).verticalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp).verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.Start
             ) {
                 Spacer(modifier = Modifier.height(24.dp))
-
-                PublishInputFieldDesign("Título de la Práctica", titulo) { titulo = it }
-                PublishInputFieldDesign("Descripción de tareas", descripcion) { descripcion = it }
+                if (companyOffers.isEmpty()) {
+                    Text("No tienes ofertas registradas.", color = Color.White, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                } else {
+                    companyOffers.forEach { offer ->
+                        OfferPlaceholderCard(offer.titulo, onClick = { currentOffer = offer })
+                    }
+                }
+                Spacer(modifier = Modifier.height(40.dp))
+            }
+        } else {
+            // MOSTRAR FORMULARIO
+            Column(Modifier.fillMaxSize().padding(horizontal = 32.dp).verticalScroll(rememberScrollState())) {
+                Spacer(Modifier.height(24.dp))
+                PublishInputFieldDesign("Título", titulo) { titulo = it }
+                PublishInputFieldDesign("Descripción", descripcion) { descripcion = it }
                 PublishInputFieldDesign("Requisitos", requisitos) { requisitos = it }
                 PublishInputFieldDesign("Pago o Beneficios", pagoOBeneficios) { pagoOBeneficios = it }
 
-                // Ciudad / Región
-                LocationSelectorField(
-                    label = "Región",
-                    value = if (region.isEmpty()) "Seleccionar..." else region,
-                    isLoading = isLoadingStates,
-                    isEnabled = true,
-                    onClick = {
-                        locationSearchQuery = ""
-                        showStateDialog = true
-                    }
-                )
+                LocationSelectorField("Región", if (region.isEmpty()) "Seleccionar..." else region, isLoadingStates, true) { 
+                    locationSearchQuery = ""
+                    showStateDialog = true 
+                }
+                LocationSelectorField("Comuna", if (comuna.isEmpty()) "Seleccionar..." else comuna, isLoadingCities, true) { 
+                    locationSearchQuery = ""
+                    showCityDialog = true 
+                }
 
-                // Comuna / Localidad
-                LocationSelectorField(
-                    label = "Comuna",
-                    value = if (comuna.isEmpty()) "Seleccionar..." else comuna,
-                    isLoading = isLoadingCities,
-                    isEnabled = true,
-                    onClick = {
-                        locationSearchQuery = ""
-                        showCityDialog = true
-                    }
-                )
-
-                // Sector
-                Text("Área de la Práctica", color = Amarriloo, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
-                ExposedDropdownMenuBox(
-                    expanded = sectorExpanded,
-                    onExpandedChange = { sectorExpanded = !sectorExpanded },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                Text("Área", color = Amarriloo, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
+                ExposedDropdownMenuBox(sectorExpanded, { sectorExpanded = !sectorExpanded }, Modifier.fillMaxWidth()) {
                     OutlinedTextField(
-                        value = area,
-                        onValueChange = {},
-                        readOnly = true,
+                        value = if(area.isEmpty()) "Seleccionar sector" else area,
+                        onValueChange = {}, readOnly = true,
                         modifier = Modifier.fillMaxWidth().menuAnchor(),
-                        textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
+                        textStyle = TextStyle(Color.White, 16.sp),
                         trailingIcon = { Icon(if (sectorExpanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown, null, tint = Amarriloo) },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Amarriloo,
-                            unfocusedBorderColor = Color.Gray,
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
-                        )
+                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Amarriloo, unfocusedBorderColor = Color.Gray)
                     )
-                    ExposedDropdownMenu(expanded = sectorExpanded, onDismissRequest = { sectorExpanded = false }, modifier = Modifier.background(Color.White)) {
+                    ExposedDropdownMenu(sectorExpanded, { sectorExpanded = false }, Modifier.background(Color.White)) {
                         sectors.forEach { s ->
                             DropdownMenuItem(text = { Text(s, color = Color.Black) }, onClick = { area = s; sectorExpanded = false })
                         }
                     }
                 }
 
-                // MODALIDAD
                 Text("Modalidad", color = Amarriloo, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
-                DropdownModalidad(
-                    opcionSeleccionada = modalidadState,
-                    onOpcionSeleccionada = { nuevaOpcion -> modalidadState = nuevaOpcion }
-                )
+                DropdownModalidad(modalidadState) { modalidadState = it }
 
-                PublishInputFieldDesign("Fecha Inicio", fechaInicio, placeholder = "YYYY-MM-DD") { fechaInicio = it }
-                PublishInputFieldDesign("Fecha Término", fechaFin, placeholder = "YYYY-MM-DD") { fechaFin = it }
+                PublishInputFieldDesign("Fecha Inicio", fechaInicio, "YYYY-MM-DD") { fechaInicio = it }
+                PublishInputFieldDesign("Fecha Término", fechaFin, "YYYY-MM-DD") { fechaFin = it }
+                PublishInputFieldDesign("Cupos", cuposDisponibles, keyboardType = KeyboardType.Number) { if (it.all { c -> c.isDigit() }) cuposDisponibles = it }
+                PublishInputFieldDesign("Duración (días)", duracionDias, keyboardType = KeyboardType.Number) { if (it.all { c -> c.isDigit() }) duracionDias = it }
 
-                PublishInputFieldDesign("Cupos disponibles", cuposDisponibles, keyboardType = KeyboardType.Number) { if (it.all { c -> c.isDigit() }) cuposDisponibles = it }
-                PublishInputFieldDesign("Duración de práctica (en días)", duracionDias, keyboardType = KeyboardType.Number) { if (it.all { c -> c.isDigit() }) duracionDias = it }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // Pregunta de eliminación
+                Spacer(Modifier.height(32.dp))
+                
                 Text("¿Deseas eliminar esta oferta?", color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color.White)
-                        .border(1.dp, Color.Gray, RoundedCornerShape(12.dp)),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier.weight(1f).fillMaxHeight().clickable { deleteSelection = true }.background(if (deleteSelection) Color(0xFFFFEBEE) else Color.Transparent),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("Si", color = if (deleteSelection) Color.Red else Color.Gray, fontWeight = FontWeight.Bold)
-                    }
-                    Box(modifier = Modifier.fillMaxHeight().width(1.dp).background(Color.Gray))
-                    Box(
-                        modifier = Modifier.weight(1f).fillMaxHeight().clickable { deleteSelection = false }.background(if (!deleteSelection) Color(0xFFE8F5E9) else Color.Transparent),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("No", color = if (!deleteSelection) Color(0xFF2E7D32) else Color.Gray, fontWeight = FontWeight.Bold)
-                    }
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(12.dp)).background(Color.White).border(1.dp, Color.Gray, RoundedCornerShape(12.dp)), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f).fillMaxHeight().clickable { deleteSelection = true }.background(if (deleteSelection) Color(0xFFFFEBEE) else Color.Transparent), contentAlignment = Alignment.Center) { Text("Si", color = if (deleteSelection) Color.Red else Color.Gray, fontWeight = FontWeight.Bold) }
+                    Box(Modifier.fillMaxHeight().width(1.dp).background(Color.Gray))
+                    Box(Modifier.weight(1f).fillMaxHeight().clickable { deleteSelection = false }.background(if (!deleteSelection) Color(0xFFE8F5E9) else Color.Transparent), contentAlignment = Alignment.Center) { Text("No", color = if (!deleteSelection) Color(0xFF2E7D32) else Color.Gray, fontWeight = FontWeight.Bold) }
                 }
 
-                if (mensajeError.isNotEmpty()) {
-                    Text(text = mensajeError, color = Color.Red, modifier = Modifier.padding(top = 8.dp))
-                }
+                if (mensajeError.isNotEmpty()) Text(mensajeError, color = Color.Red, modifier = Modifier.padding(top = 8.dp))
 
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(Modifier.height(32.dp))
 
-                // Botón Modificar
-                ButtonClass(
-                    modifier = Modifier.fillMaxWidth(),
-                    Texto = "Modificar",
-                    onClick = {
-                        val offerId = currentOffer?.id_practica?.toString()
-                        if (offerId != null) {
+                ButtonClass(Modifier.fillMaxWidth(), if (deleteSelection) "ELIMINAR PUBLICACIÓN" else "GUARDAR CAMBIOS") {
+                    if (deleteSelection) {
+                        showDeleteConfirmDialog = true
+                    } else {
+                        currentOffer?.id_practica?.let { id ->
                             scope.launch(Dispatchers.IO) {
                                 try {
-                                    val updatedOffer = currentOffer!!.copy(
-                                        titulo = titulo,
-                                        descripcion = descripcion,
-                                        requisitos = requisitos,
-                                        area = area,
-                                        cupos_disponibles = cuposDisponibles.toIntOrNull() ?: 0,
-                                        duracion_dias = duracionDias.toIntOrNull() ?: 0,
-                                        region = region,
-                                        comuna = comuna,
-                                        modalidad = modalidadState,
-                                        fecha_inicio = fechaInicio,
-                                        fecha_fin = fechaFin,
+                                    val updated = currentOffer!!.copy(
+                                        titulo = titulo, descripcion = descripcion, requisitos = requisitos,
+                                        area = area, cupos_disponibles = cuposDisponibles.toIntOrNull() ?: 1,
+                                        duracion_dias = duracionDias.toIntOrNull() ?: 0, region = region,
+                                        comuna = comuna, modalidad = modalidadState,
+                                        fecha_inicio = fechaInicio, fecha_fin = fechaFin,
                                         pago_o_beneficios = pagoOBeneficios
                                     )
-                                    val response = RetrofitClient.apiService.updateOffer(offerId, updatedOffer)
+                                    val response = RetrofitClient.apiService.updateOffer(id, updated)
                                     withContext(Dispatchers.Main) {
-                                        if (response.isSuccessful) {
-                                            showSuccessDialog = true
-                                        } else {
-                                            mensajeError = "Error al actualizar"
-                                        }
+                                        if (response.isSuccessful) showSuccessDialog = true
+                                        else mensajeError = "Error al actualizar la oferta"
                                     }
                                 } catch (e: Exception) {
-                                    withContext(Dispatchers.Main) {
-                                        mensajeError = "Error de conexión"
-                                    }
+                                    withContext(Dispatchers.Main) { mensajeError = "Error de conexión" }
                                 }
                             }
                         }
                     }
-                )
-                Spacer(modifier = Modifier.height(40.dp))
+                }
+                Spacer(Modifier.height(40.dp))
             }
         }
     }
 
     if (showStateDialog) {
-        LocationSearchDialog(
-            title = "Seleccionar Región",
-            list = states,
-            query = locationSearchQuery,
-            onQueryChange = { locationSearchQuery = it },
-            onSelect = { region = it; showStateDialog = false },
-            onDismiss = { showStateDialog = false }
-        )
+        LocationSearchDialog("Seleccionar Región", states, locationSearchQuery, { locationSearchQuery = it }, { region = it; showStateDialog = false }, { showStateDialog = false })
     }
-
     if (showCityDialog) {
-        LocationSearchDialog(
-            title = "Seleccionar Comuna",
-            list = cities,
-            query = locationSearchQuery,
-            onQueryChange = { locationSearchQuery = it },
-            onSelect = { comuna = it; showCityDialog = false },
-            onDismiss = { showCityDialog = false }
-        )
+        LocationSearchDialog("Seleccionar Comuna", cities, locationSearchQuery, { locationSearchQuery = it }, { comuna = it; showCityDialog = false }, { showCityDialog = false })
     }
 }

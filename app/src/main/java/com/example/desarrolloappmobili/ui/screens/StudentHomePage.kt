@@ -30,9 +30,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.desarrolloappmobili.R
+import com.example.desarrolloappmobili.data.SessionManager
 import com.example.desarrolloappmobili.models.OfertaPractica
+import com.example.desarrolloappmobili.models.Postulacion
+import com.example.desarrolloappmobili.models.RetrofitClient
 import com.example.desarrolloappmobili.ui.theme.*
 import com.example.desarrolloappmobili.ui.viewmodel.PracticaViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun StudentHomePage(
@@ -41,6 +47,7 @@ fun StudentHomePage(
     onNotificationsClick: () -> Unit,
     viewModel: PracticaViewModel = viewModel()
 ) {
+    val scope = rememberCoroutineScope()
     var showFilter by remember { mutableStateOf(false) }
     var showQuestionsDialog by remember { mutableStateOf(false) }
     var showSuccessDialog by remember { mutableStateOf(false) }
@@ -93,7 +100,7 @@ fun StudentHomePage(
                                     selectedOffer = offer
                                     showQuestionsDialog = true
                                 },
-                                onInfoClick = { // <-- Agregas esto
+                                onInfoClick = {
                                     selectedOfferForInfo = offer
                                     showInfoDialog = true
                                 }
@@ -137,17 +144,20 @@ fun StudentHomePage(
                     onDismiss = { showInfoDialog = false }
                 )
             }
-
         }
     }
 }
 
 @Composable
 fun PostulationQuestionsDialog(offer: OfertaPractica, onFinish: () -> Unit, onDismiss: () -> Unit) {
+    val scope = rememberCoroutineScope()
     val answers = remember { mutableStateMapOf<Int, String>() }
     val questions = offer.preguntas_postulacion
     val allAnswered = questions.isEmpty() ||
             questions.indices.all { answers[it]?.isNotBlank() == true }
+
+    var isSubmitting by remember { mutableStateOf(false) }
+    var postulationError by remember { mutableStateOf("") }
 
     val textColor = if (isSystemInDarkTheme()) Color.White else Color.Black
 
@@ -181,28 +191,71 @@ fun PostulationQuestionsDialog(offer: OfertaPractica, onFinish: () -> Unit, onDi
                         }
                     }
                 }
+                
+                if (postulationError.isNotEmpty()) {
+                    Text(text = postulationError, color = Color.Red, fontSize = 12.sp)
+                }
             }
         },
         confirmButton = {
-            if (allAnswered) {
+            if (allAnswered && !isSubmitting) {
                 Button(
-                    onClick = onFinish,
+                    onClick = {
+                        val idEstudiante = SessionManager.idEstudiante
+                        val idPractica = offer.id_practica
+                        
+                        if (idEstudiante != null && idPractica != null) {
+                            isSubmitting = true
+                            scope.launch(Dispatchers.IO) {
+                                try {
+                                    // Combinamos las respuestas en la carta de presentación
+                                    val carta = if (questions.isNotEmpty()) {
+                                        questions.mapIndexed { i, q -> "P: $q\nR: ${answers[i]}" }.joinToString("\n\n")
+                                    } else {
+                                        "Postulación enviada desde la app."
+                                    }
+
+                                    val nuevaPostulacion = Postulacion(
+                                        id_estudiante = idEstudiante,
+                                        id_practica = idPractica,
+                                        id_empresa = offer.id_empresa, // Agregamos el ID de la empresa
+                                        carta_presentacion = carta
+                                    )
+
+                                    val response = RetrofitClient.apiService.registrarPostulacion(nuevaPostulacion)
+                                    
+                                    withContext(Dispatchers.Main) {
+                                        if (response.isSuccessful) {
+                                            onFinish()
+                                        } else {
+                                            postulationError = "Error al postular: ${response.code()}"
+                                        }
+                                        isSubmitting = false
+                                    }
+                                } catch (e: Exception) {
+                                    withContext(Dispatchers.Main) {
+                                        postulationError = "Error de conexión"
+                                        isSubmitting = false
+                                    }
+                                }
+                            }
+                        } else {
+                            postulationError = "Faltan datos de sesión."
+                        }
+                    },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     ),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text(
-                        "Finalizar y Postular",
-                        fontWeight = FontWeight.Bold,
-                        color = if (isSystemInDarkTheme()) Color.White else Color.Black
-                    )
+                    if (isSubmitting) CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.White)
+                    else Text("Finalizar y Postular", fontWeight = FontWeight.Bold)
                 }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, enabled = !isSubmitting) {
                 Text("Cancelar", color = textColor)
             }
         },
@@ -247,13 +300,13 @@ fun TopHeader(
             Spacer(modifier = Modifier.width(12.dp))
             Column {
                 Text(
-                    text = "<Nombre estudiante>",
+                    text = SessionManager.nombreEstudiante ?: "Estudiante",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.Black
                 )
                 Text(
-                    text = "<Título técnico>",
+                    text = SessionManager.especialidadEstudiante ?: "Título técnico",
                     fontSize = 12.sp,
                     color = Color.Gray
                 )

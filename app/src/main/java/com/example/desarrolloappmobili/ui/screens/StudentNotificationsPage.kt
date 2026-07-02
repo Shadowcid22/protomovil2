@@ -10,6 +10,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -29,12 +31,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.example.desarrolloappmobili.data.SessionManager
+import com.example.desarrolloappmobili.models.Postulacion
+import com.example.desarrolloappmobili.models.RetrofitClient
 import com.example.desarrolloappmobili.ui.theme.Amarriloo
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun StudentNotificationsPage(onBack: () -> Unit) {
     val context = LocalContext.current
     var notificationsEnabled by remember { mutableStateOf(false) }
+    
+    val postulaciones = remember { mutableStateListOf<Postulacion>() }
+    var isLoading by remember { mutableStateOf(true) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -43,8 +53,6 @@ fun StudentNotificationsPage(onBack: () -> Unit) {
         if (isGranted) {
             Toast.makeText(context, "Permiso concedido", Toast.LENGTH_SHORT).show()
             showTestNotification(context)
-        } else {
-            Toast.makeText(context, "Permiso denegado", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -52,178 +60,99 @@ fun StudentNotificationsPage(onBack: () -> Unit) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val status = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
             notificationsEnabled = (status == PackageManager.PERMISSION_GRANTED)
+        }
+        
+        // Cargar postulaciones reales
+        val idEstudiante = SessionManager.idEstudiante
+        if (idEstudiante != null) {
+            try {
+                val response = withContext(Dispatchers.IO) {
+                    RetrofitClient.apiService.getPostulacionesPorEstudiante(idEstudiante)
+                }
+                if (response.isSuccessful) {
+                    postulaciones.clear()
+                    postulaciones.addAll(response.body() ?: emptyList())
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            } finally {
+                isLoading = false
+            }
         } else {
-            notificationsEnabled = false 
+            isLoading = false
         }
     }
 
     BackgroundWrapper {
-        // Barra superior
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 40.dp, start = 16.dp, end = 16.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 40.dp, start = 16.dp, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Regresar",
-                    tint = Amarriloo,
-                    modifier = Modifier.size(32.dp)
-                )
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Regresar", tint = Amarriloo, modifier = Modifier.size(32.dp))
             }
-            
-            Text(
-                text = "Notificaciones",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-                modifier = Modifier.weight(1f),
-                textAlign = TextAlign.Center
-            )
-            
+            Text("Notificaciones", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
             Spacer(modifier = Modifier.width(48.dp))
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Spacer(modifier = Modifier.height(32.dp))
+        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Spacer(modifier = Modifier.height(24.dp))
 
-            Text(
-                text = "¿Deseas activar las notificaciones?",
-                fontSize = 18.sp,
-                color = Color.White,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Selector Si/No
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth(0.8f)
-                    .height(50.dp)
-                    .clip(RoundedCornerShape(25.dp))
-                    .background(Color.White)
-                    .border(1.5.dp, Color.Black, RoundedCornerShape(25.dp)),
-                verticalAlignment = Alignment.CenterVertically
+            // Switch de notificaciones simplificado
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.1f))
             ) {
-                // Opción SI
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .background(if (notificationsEnabled) Color(0xFFE8F5E9) else Color.Transparent)
-                        .clickable {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                val status = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
-                                if (status != PackageManager.PERMISSION_GRANTED) {
-                                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                } else {
-                                    notificationsEnabled = true
-                                    showTestNotification(context)
-                                }
+                Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Activar avisos", color = Color.White, modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = notificationsEnabled,
+                        onCheckedChange = { 
+                            if (it && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                             } else {
-                                notificationsEnabled = true
-                                showTestNotification(context)
+                                notificationsEnabled = it
                             }
                         },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "Si",
-                        color = if (notificationsEnabled) Color(0xFF2E7D32) else Color.Gray,
-                        fontWeight = if (notificationsEnabled) FontWeight.Bold else FontWeight.Normal,
-                        fontSize = 18.sp
-                    )
-                }
-                
-                Box(modifier = Modifier.fillMaxHeight().width(1.dp).background(Color.Black.copy(alpha = 0.5f)))
-                
-                // Opción NO
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .background(if (!notificationsEnabled) Color(0xFFFFEBEE) else Color.Transparent)
-                        .clickable { 
-                            notificationsEnabled = false 
-                            Toast.makeText(context, "Notificaciones desactivadas", Toast.LENGTH_SHORT).show()
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "No",
-                        color = if (!notificationsEnabled) Color(0xFFC62828) else Color.Gray,
-                        fontWeight = if (!notificationsEnabled) FontWeight.Bold else FontWeight.Normal,
-                        fontSize = 18.sp
+                        colors = SwitchDefaults.colors(checkedThumbColor = Amarriloo)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(48.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-            val hasNotifications = false
-
-            if (!hasNotifications) {
-                EmptyNotificationsView()
+            if (isLoading) {
+                CircularProgressIndicator(color = Amarriloo)
+            } else if (postulaciones.isEmpty()) {
+                EmptyNotificationsView(message = "Aún no tienes postulaciones.")
             } else {
-                val stages = listOf("Enviada", "Recibida", "Revisión CV", "Entrevista", "Finalizada")
-                NotificationCard(
-                    containerColor = Amarriloo,
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.Notifications,
-                            contentDescription = null,
-                            tint = Color.Black,
-                            modifier = Modifier.size(40.dp)
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(postulaciones) { post ->
+                        val stages = listOf("Enviada", "En revisión", "Finalizada")
+                        val currentStage = when(post.estado) {
+                            "pendiente" -> 0
+                            "aceptada", "rechazada" -> 2
+                            else -> 1
+                        }
+                        
+                        NotificationCard(
+                            containerColor = if (post.estado == "aceptada") Color(0xFFC8E6C9) else Amarriloo,
+                            icon = {
+                                Icon(
+                                    imageVector = if (post.estado == "aceptada") Icons.Default.Check else Icons.Default.Notifications,
+                                    contentDescription = null,
+                                    tint = Color.Black
+                                )
+                            },
+                            title = "Postulación: ${post.estado.uppercase()}",
+                            text = "Tu solicitud para la práctica #${post.id_practica.takeLast(4)} ha sido actualizada.",
+                            currentStage = currentStage,
+                            stages = stages,
+                            isAccepted = if (post.estado == "aceptada") true else if (post.estado == "rechazada") false else null
                         )
-                    },
-                    title = "Estado de postulación: Empresa X",
-                    text = "Tu proceso ha avanzado. ¡Revisa los detalles!",
-                    currentStage = 2,
-                    stages = stages
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                NotificationCard(
-                    containerColor = Color(0xFFC8E6C9),
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.Check,
-                            contentDescription = null,
-                            tint = Color(0xFF2E7D32),
-                            modifier = Modifier.size(40.dp)
-                        )
-                    },
-                    title = "¡Felicidades! Empresa Y",
-                    text = "Has sido seleccionado para la práctica. ¡Bienvenido al equipo!",
-                    currentStage = 4,
-                    stages = stages,
-                    isAccepted = true
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                NotificationCard(
-                    containerColor = Color(0xFFBBDEFB),
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.Info,
-                            contentDescription = null,
-                            tint = Color.Black,
-                            modifier = Modifier.size(40.dp)
-                        )
-                    },
-                    title = "Recordatorio de CV",
-                    text = "Recuerda actualizar tu CV si has obtenido nuevas certificaciones."
-                )
+                    }
+                }
             }
         }
     }

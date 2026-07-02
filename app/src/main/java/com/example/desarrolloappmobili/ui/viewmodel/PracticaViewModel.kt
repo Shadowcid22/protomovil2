@@ -4,7 +4,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.desarrolloappmobili.models.OfertaPractica
-import com.example.desarrolloappmobili.models.PostulacionRequest
+import com.example.desarrolloappmobili.models.Postulacion
 import com.example.desarrolloappmobili.models.RetrofitClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -22,7 +22,6 @@ class PracticaViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 val response = withContext(Dispatchers.IO) {
-                    // Ahora usamos la ruta global para estudiantes
                     RetrofitClient.apiService.getTodasLasPracticas()
                 }
                 if (response.isSuccessful) {
@@ -36,17 +35,21 @@ class PracticaViewModel : ViewModel() {
         }
     }
 
+    // Nota: El StudentHomePage ya implementa su propia lógica de postulación
+    // Pero mantenemos esta aquí por si otros componentes la necesitan
     fun registrarPostulacion(
         idEstudiante: String,
         idPractica: String,
+        idEmpresa: String,
         cartaPresentacion: String,
         onResult: (Boolean) -> Unit
     ) {
         viewModelScope.launch {
             try {
-                val body = PostulacionRequest(
+                val body = Postulacion(
                     id_estudiante = idEstudiante,
                     id_practica = idPractica,
+                    id_empresa = idEmpresa,
                     carta_presentacion = cartaPresentacion
                 )
                 val response = withContext(Dispatchers.IO) {

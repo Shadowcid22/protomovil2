@@ -33,5 +33,6 @@ data class UsuarioData(
     val id_estudiante: String,
     val nombre: String,
     val correo: String,
-    val rut: String
+    val rut: String,
+    val especialidad: String? = null
 )

@@ -24,12 +24,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.desarrolloappmobili.data.SessionManager
 import com.example.desarrolloappmobili.ui.theme.Amarriloo
 
 @Composable
 fun StudentSettingsPage(onBack: () -> Unit) {
     val context = LocalContext.current
     var selectedFileUri by remember { mutableStateOf<Uri?>(null) }
+    
+    val nombreEstudiante = SessionManager.nombreEstudiante ?: "Estudiante"
+    val especialidad = SessionManager.especialidadEstudiante ?: "Especialidad no registrada"
+    val correo = SessionManager.correoEstudiante ?: "Correo no registrado"
+    val rut = SessionManager.rutEstudiante ?: "RUT no registrado"
 
     // Launcher para seleccionar archivos (PDF, DOCX, etc.)
     val filePickerLauncher = rememberLauncherForActivityResult(
@@ -80,7 +86,7 @@ fun StudentSettingsPage(onBack: () -> Unit) {
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "¡Hola <NombreUsuario>!",
+                text = "¡Hola $nombreEstudiante!",
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Medium,
                 color = Color.White
@@ -107,16 +113,24 @@ fun StudentSettingsPage(onBack: () -> Unit) {
             Spacer(modifier = Modifier.height(16.dp))
 
             SettingsButton(
-                icon = Icons.Default.Info,
-                text = "Más información",
-                onClick = { /* TODO: Lógica info */ }
+                icon = Icons.Default.Email,
+                text = correo,
+                onClick = { }
+            )
+            
+            Spacer(modifier = Modifier.height(16.dp))
+
+            SettingsButton(
+                icon = Icons.Default.Fingerprint,
+                text = rut,
+                onClick = { }
             )
 
             Spacer(modifier = Modifier.weight(1f))
 
             // Texto inferior
             Text(
-                text = "Institución matriculada: <Nombre Institución>",
+                text = "Especialidad: $especialidad",
                 fontSize = 14.sp,
                 color = Color.White,
                 modifier = Modifier.padding(bottom = 40.dp)

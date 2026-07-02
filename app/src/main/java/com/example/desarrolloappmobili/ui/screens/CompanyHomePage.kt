@@ -176,13 +176,13 @@ fun CompanyTopHeader(
             Spacer(modifier = Modifier.width(12.dp))
             Column {
                 Text(
-                    text = "<Nombre Usuario Empresa>",
+                    text = UserSession.nombre_usuario_empresa ?: "Usuario",
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.Black
                 )
                 Text(
-                    text = "<Nombre Empresa>",
+                    text = UserSession.nombre_empresa ?: "Empresa",
                     fontSize = 11.sp,
                     color = Color.Gray
                 )
