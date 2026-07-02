@@ -146,23 +146,26 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit,onRegisterCl
                     scope.launch(Dispatchers.IO) {
                         try {
                             val response = RetrofitClient.apiService.loginEmpresa(
-                                loginEmpresaRequest(rut, password)
+                                loginEmpresaRequest(rut_empresa = rut, contrasena = password)
                             )
                             withContext(Dispatchers.Main) {
                                 if (response.isSuccessful) {
                                     val cuerpoRespuesta = response.body()
-                                    val idRecuperado = cuerpoRespuesta?.usuario?.id_empresa
+                                    val idRecuperado = cuerpoRespuesta?.usuario?.obtenerId()
 
                                     if (idRecuperado != null && idRecuperado.isNotBlank()) {
                                         UserSession.id_empresa = idRecuperado
-                                        println("DEBUG_LOGIN: ID recibido del servidor JSON -> '$idRecuperado'")
-                                        println("DEBUG_LOGIN: Confirmado en UserSession -> '${UserSession.id_empresa}'")
+                                        println("DEBUG_LOGIN: ID capturado -> $idRecuperado")
                                         onLoginsuccess()
                                     } else {
-                                        mensajeError = "El servidor no envió un ID de empresa válido o la respuesta está vacía."
+                                        mensajeError = "ID de empresa no encontrado en la respuesta."
                                     }
                                 } else {
-                                    mensajeError = "Credenciales incorrectas o error en el servidor"
+                                    mensajeError = when(response.code()) {
+                                        404 -> "RUT no encontrado"
+                                        401 -> "Contraseña incorrecta"
+                                        else -> "Error: ${response.code()}"
+                                    }
                                 }
                             }
                         } catch (e: Exception) {

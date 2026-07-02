@@ -114,7 +114,7 @@ fun StudentLoginPage(onBack: () -> Unit, onLoginSuccess: () -> Unit, onRegisterC
                     mensajeError = ""
                     scope.launch(Dispatchers.IO) {
                         try {
-                            val response = RetrofitClient.apiService.loginEstudiante(LoginRequest(correo, password))
+                            val response = RetrofitClient.apiService.loginEstudiante(LoginRequest(correo = correo, contrasena = password))
                             withContext(Dispatchers.Main) {
                                 if (response.isSuccessful) onLoginSuccess()
                                 else {

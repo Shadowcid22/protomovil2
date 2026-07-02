@@ -50,7 +50,6 @@ import java.text.Normalizer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.example.desarrolloappmobili.models.OfertaPractica
-import java.time.format.DateTimeFormatter
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -160,48 +159,79 @@ fun SettingsButton(icon: ImageVector, text: String, onClick: () -> Unit) {
 }
 
 @Composable
-fun LogoutConfirmationDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+fun StyledAlertDialog(
+    title: String,
+    message: String,
+    confirmText: String,
+    onConfirm: () -> Unit,
+    onDismissRequest: () -> Unit,
+    dismissText: String? = null,
+    onDismiss: (() -> Unit)? = null
+) {
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = onDismissRequest,
         confirmButton = {
             Button(
                 onClick = onConfirm,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
+                    containerColor = Color(0xFF4A82F0), // Azul vibrante del diseño
+                    contentColor = Color.White
                 ),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
             ) {
-                Text(
-                    "Cerrar Sesión",
-                    fontWeight = FontWeight.Bold,
-                    color = if (isSystemInDarkTheme()) Color.White else Color.Black
-                )
+                Text(confirmText, fontWeight = FontWeight.Bold, fontSize = 16.sp)
             }
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(
-                    "Cancelar",
-                    color = if (isSystemInDarkTheme()) Color.White else Color.Black
-                )
+        dismissButton = if (dismissText != null && onDismiss != null) {
+            {
+                TextButton(onClick = onDismiss) {
+                    Text(dismissText, color = Color.White.copy(alpha = 0.7f), fontWeight = FontWeight.Medium)
+                }
             }
-        },
+        } else null,
         title = {
             Text(
-                text = "Cerrar Sesión",
+                text = title,
                 fontWeight = FontWeight.Bold,
-                color = if (isSystemInDarkTheme()) Color.White else Color.Black
+                color = Color.White,
+                fontSize = 22.sp
             )
         },
         text = {
             Text(
-                text = "¿Estás seguro de que deseas cerrar sesión?",
-                color = if (isSystemInDarkTheme()) Color.White else Color.Black
+                text = message,
+                color = Color.White.copy(alpha = 0.9f),
+                fontSize = 16.sp
             )
         },
-        containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(24.dp)
+        containerColor = Color(0xFF1C1C1E), // Fondo oscuro profundo
+        shape = RoundedCornerShape(28.dp),
+        tonalElevation = 8.dp
+    )
+}
+
+@Composable
+fun InformationDialog(title: String, message: String, onDismiss: () -> Unit) {
+    StyledAlertDialog(
+        title = title,
+        message = message,
+        confirmText = "Entendido",
+        onConfirm = onDismiss,
+        onDismissRequest = onDismiss
+    )
+}
+
+@Composable
+fun LogoutConfirmationDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    StyledAlertDialog(
+        title = "Cerrar Sesión",
+        message = "¿Estás seguro de que deseas cerrar sesión?",
+        confirmText = "Cerrar Sesión",
+        onConfirm = onConfirm,
+        dismissText = "Cancelar",
+        onDismiss = onDismiss,
+        onDismissRequest = onDismiss
     )
 }
 
@@ -414,45 +444,6 @@ fun HorizontalProgressBar(currentStageIndex: Int, stages: List<String>, isAccept
 }
 
 @Composable
-fun InformationDialog(title: String, message: String, onDismiss: () -> Unit) {
-    val textColor = if (isSystemInDarkTheme()) Color.White else Color.Black
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            Button(
-                onClick = onDismiss,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(
-                    "Entendido",
-                    fontWeight = FontWeight.Bold,
-                    color = if (isSystemInDarkTheme()) Color.White else Color.Black
-                )
-            }
-        },
-        title = {
-            Text(
-                text = title,
-                fontWeight = FontWeight.Bold,
-                color = textColor
-            )
-        },
-        text = {
-            Text(
-                text = message,
-                color = textColor
-            )
-        },
-        containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(24.dp)
-    )
-}
-
-@Composable
 fun Textos(modifier: Modifier, Texto: String) {
     Text(Texto, fontWeight = FontWeight.Bold, color = Amarriloo)
 }
@@ -550,48 +541,23 @@ fun PublishInputFieldDesign(label: String, value: String, placeholder: String = 
 
 @Composable
 fun SuccessRegistrationDialog(onDismiss: () -> Unit) {
-    val textColor = if (isSystemInDarkTheme()) Color.White else Color.Black
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            Button(
-                onClick = onDismiss,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text("Ok", fontWeight = FontWeight.Bold, color = textColor)
-            }
-        },
-        icon = {
-            Icon(
-                Icons.Default.CheckCircle,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(80.dp)
-            )
-        },
-        title = {
-            Text(
-                text = "¡Registro Exitoso!",
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = textColor
-            )
-        },
-        text = {
-            Text(
-                text = "Tu cuenta ha sido creada correctamente. Ahora puedes iniciar sesión.",
-                fontSize = 16.sp,
-                textAlign = TextAlign.Center,
-                color = textColor
-            )
-        },
-        containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(24.dp)
+    StyledAlertDialog(
+        title = "¡Registro Exitoso!",
+        message = "Tu cuenta ha sido creada correctamente. Ahora puedes iniciar sesión.",
+        confirmText = "Entendido",
+        onConfirm = onDismiss,
+        onDismissRequest = onDismiss
+    )
+}
+
+@Composable
+fun SuccessActionDialog(title: String, message: String, onDismiss: () -> Unit) {
+    StyledAlertDialog(
+        title = title,
+        message = message,
+        confirmText = "Entendido",
+        onConfirm = onDismiss,
+        onDismissRequest = onDismiss
     )
 }
 
@@ -667,30 +633,38 @@ fun OfferPlaceholderCard(title: String, onClick: (() -> Unit)? = null) {
 
 @Composable
 fun OfertaInfoDialog(offer: OfertaPractica, onDismiss: () -> Unit) {
-    val textColor = if (isSystemInDarkTheme()) Color.White else Color.Black
+    val textColor = Color.White
     val labelColor = Color.Gray
 
-    // 1. Define los formatos (Asumiendo que tu base de datos devuelve "yyyy-MM-dd")
     val formatoEntrada = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-    val formatoSalida = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()) // El formato que quieres mostrar
+    val formatoSalida = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
 
-// 2. Parsea las strings de la BD a objetos Date de forma segura
     val fechaInicioDate = try { formatoEntrada.parse(offer.fecha_inicio) } catch (e: Exception) { null }
     val fechaFinDate = try { formatoEntrada.parse(offer.fecha_fin) } catch (e: Exception) { null }
 
-// 3. Formatea a la estructura final
     val fechaInicioFormateada = fechaInicioDate?.let { formatoSalida.format(it) } ?: offer.fecha_inicio
     val fechaFinFormateada = fechaFinDate?.let { formatoSalida.format(it) } ?: offer.fecha_fin
 
-
     AlertDialog(
         onDismissRequest = onDismiss,
+        confirmButton = {
+            Button(
+                onClick = onDismiss,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF4A82F0),
+                    contentColor = Color.White
+                ),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Cerrar", fontWeight = FontWeight.Bold)
+            }
+        },
         title = {
             Text(
                 text = offer.titulo,
                 fontWeight = FontWeight.Bold,
                 fontSize = 22.sp,
-                color = textColor
+                color = Color.White
             )
         },
         text = {
@@ -698,15 +672,13 @@ fun OfertaInfoDialog(offer: OfertaPractica, onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()) // Permite scroll si el texto es largo
+                    .verticalScroll(rememberScrollState())
             ) {
-                // Ubicación
                 Text(text = "📍 Ubicación", fontWeight = FontWeight.Bold, color = textColor, fontSize = 14.sp)
                 Text(text = "${offer.comuna}, ${offer.region}", color = textColor, fontSize = 14.sp)
 
-                HorizontalDivider(color = Color.LightGray, thickness = 0.5.dp)
+                HorizontalDivider(color = Color.Gray.copy(alpha = 0.5f), thickness = 0.5.dp)
 
-                // Detalles clave estructurados en una pequeña cuadrícula/filas
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Column {
                         Text(text = "📁 Área", fontSize = 12.sp, color = labelColor)
@@ -729,47 +701,30 @@ fun OfertaInfoDialog(offer: OfertaPractica, onDismiss: () -> Unit) {
                     }
                 }
 
-                HorizontalDivider(color = Color.LightGray, thickness = 0.5.dp)
+                HorizontalDivider(color = Color.Gray.copy(alpha = 0.5f), thickness = 0.5.dp)
 
-                // Fechas
                 Text(text = "🗓️ Período", fontWeight = FontWeight.Bold, color = textColor, fontSize = 14.sp)
                 Text(text = "Desde el $fechaInicioFormateada hasta el $fechaFinFormateada", color = textColor, fontSize = 14.sp)
 
-                HorizontalDivider(color = Color.LightGray, thickness = 0.5.dp)
+                HorizontalDivider(color = Color.Gray.copy(alpha = 0.5f), thickness = 0.5.dp)
 
                 // Beneficios / Pago
                 Text(text = "💰 Beneficios / Asignación", fontWeight = FontWeight.Bold, color = textColor, fontSize = 14.sp)
                 Text(text = offer.pago_o_beneficios, color = textColor, fontSize = 14.sp)
 
-                HorizontalDivider(color = Color.LightGray, thickness = 0.5.dp)
+                HorizontalDivider(color = Color.Gray.copy(alpha = 0.5f), thickness = 0.5.dp)
 
-                // Descripción
                 Text(text = "📝 Descripción de la Práctica", fontWeight = FontWeight.Bold, color = textColor, fontSize = 14.sp)
                 Text(text = offer.descripcion, color = textColor, fontSize = 14.sp, lineHeight = 18.sp)
 
-                HorizontalDivider(color = Color.LightGray, thickness = 0.5.dp)
+                HorizontalDivider(color = Color.Gray.copy(alpha = 0.5f), thickness = 0.5.dp)
 
-                // Requisitos
                 Text(text = "⚠️ Requisitos del Postulante", fontWeight = FontWeight.Bold, color = textColor, fontSize = 14.sp)
                 Text(text = offer.requisitos, color = textColor, fontSize = 14.sp, lineHeight = 18.sp)
             }
         },
-        confirmButton = {
-            Button(
-                onClick = onDismiss,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text("Cerrar", fontWeight = FontWeight.Bold)
-            }
-        },
-        containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(24.dp)
+        containerColor = Color(0xFF1C1C1E),
+        shape = RoundedCornerShape(28.dp),
+        tonalElevation = 8.dp
     )
 }
-
-
-

@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -25,31 +24,47 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.desarrolloappmobili.data.LocationData
+import com.example.desarrolloappmobili.data.UserSession
+import com.example.desarrolloappmobili.models.RetrofitClient
+import com.example.desarrolloappmobili.models.OfertaPractica
 import com.example.desarrolloappmobili.ui.theme.Amarriloo
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CompanyEditOfferPage(onBack: () -> Unit, onEditSuccess: () -> Unit) {
-    var nombreComercial by remember { mutableStateOf("<Datos ingresados anteriormente>") }
-    var rut by remember { mutableStateOf("<Datos ingresados anteriormente>") }
-    var razonSocial by remember { mutableStateOf("<Datos ingresados anteriormente>") }
+    val scope = rememberCoroutineScope()
+    var currentOffer by remember { mutableStateOf<OfertaPractica?>(null) }
+    var isLoadingOffer by remember { mutableStateOf(true) }
+
+    var titulo by remember { mutableStateOf("") }
+    var descripcion by remember { mutableStateOf("") }
+    var requisitos by remember { mutableStateOf("") }
+    var pagoOBeneficios by remember { mutableStateOf("") }
+    var fechaInicio by remember { mutableStateOf("") }
+    var fechaFin by remember { mutableStateOf("") }
 
     var selectedCountry by remember { mutableStateOf("Chile") }
-    var selectedState by remember { mutableStateOf("") }
-    var selectedCity by remember { mutableStateOf("") }
+    var region by remember { mutableStateOf("") }
+    var comuna by remember { mutableStateOf("") }
 
-    var sector by remember { mutableStateOf("") }
-    var numTrabajadores by remember { mutableStateOf("") }
-    var numVacantes by remember { mutableStateOf("") }
-    var tiempoActivo by remember { mutableStateOf("Mín. 15 días habiles") }
+    var area by remember { mutableStateOf("") }
+    var modalidadState by remember { mutableStateOf("presencial") }
+    var duracionDias by remember { mutableStateOf("") }
+    var cuposDisponibles by remember { mutableStateOf("") }
 
     var deleteSelection by remember { mutableStateOf(false) } // false = No, true = Si
+    var mensajeError by remember { mutableStateOf("") }
 
     var sectorExpanded by remember { mutableStateOf(false) }
     var showStateDialog by remember { mutableStateOf(false) }
     var showCityDialog by remember { mutableStateOf(false) }
     var locationSearchQuery by remember { mutableStateOf("") }
+    
+    var showSuccessDialog by remember { mutableStateOf(false) }
 
     val sectors = listOf(
         "Gastronomía", "Programación", "Electricidad", "Construcción",
@@ -62,6 +77,56 @@ fun CompanyEditOfferPage(onBack: () -> Unit, onEditSuccess: () -> Unit) {
     var isLoadingStates by remember { mutableStateOf(false) }
     var isLoadingCities by remember { mutableStateOf(false) }
 
+    if (showSuccessDialog) {
+        SuccessActionDialog(
+            title = "¡Cambios Guardados!",
+            message = "La información de la práctica ha sido actualizada correctamente.",
+            onDismiss = {
+                showSuccessDialog = false
+                onEditSuccess()
+            }
+        )
+    }
+
+    // Cargar datos de la oferta al iniciar
+    LaunchedEffect(Unit) {
+        val idEmpresa = UserSession.id_empresa
+        println("DEBUG_EDIT: Intentando cargar oferta para empresa: '$idEmpresa'")
+        
+        if (idEmpresa != null) {
+            try {
+                val response = RetrofitClient.apiService.getPracticasPorEmpresa(idEmpresa)
+                if (response.isSuccessful && response.body()?.isNotEmpty() == true) {
+                    val offer = response.body()!!.first() 
+                    println("DEBUG_EDIT: Oferta cargada: ${offer.titulo} (ID: ${offer.id_oferta_practica})")
+                    currentOffer = offer
+                    titulo = offer.titulo
+                    descripcion = offer.descripcion
+                    requisitos = offer.requisitos
+                    pagoOBeneficios = offer.pago_o_beneficios
+                    fechaInicio = offer.fecha_inicio
+                    fechaFin = offer.fecha_fin
+                    area = offer.area
+                    duracionDias = offer.duracion_dias.toString()
+                    cuposDisponibles = offer.cupos_disponibles.toString()
+                    comuna = offer.comuna ?: ""
+                    region = offer.region ?: ""
+                    modalidadState = offer.modalidad
+                } else {
+                    println("DEBUG_EDIT: No se encontraron ofertas o error ${response.code()}")
+                }
+            } catch (e: Exception) {
+                println("DEBUG_EDIT: Excepción: ${e.message}")
+                mensajeError = "Error al cargar datos"
+            } finally {
+                isLoadingOffer = false
+            }
+        } else {
+            println("DEBUG_EDIT: id_empresa es NULL")
+            isLoadingOffer = false
+        }
+    }
+
     LaunchedEffect(selectedCountry) {
         states = emptyList()
         if (selectedCountry.length >= 3) {
@@ -72,11 +137,11 @@ fun CompanyEditOfferPage(onBack: () -> Unit, onEditSuccess: () -> Unit) {
         }
     }
 
-    LaunchedEffect(selectedState) {
+    LaunchedEffect(region) {
         cities = emptyList()
-        if (selectedState.isNotEmpty()) {
+        if (region.isNotEmpty()) {
             isLoadingCities = true
-            cities = LocationData.getCitiesByState(selectedCountry.trim(), selectedState)
+            cities = LocationData.getCitiesByState(selectedCountry.trim(), region)
             isLoadingCities = false
         }
     }
@@ -98,146 +163,185 @@ fun CompanyEditOfferPage(onBack: () -> Unit, onEditSuccess: () -> Unit) {
             Spacer(modifier = Modifier.width(48.dp))
         }
 
-        Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp).verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.Start
-        ) {
-            Spacer(modifier = Modifier.height(24.dp))
-
-            PublishInputFieldDesign("Nombre comercial de la empresa", nombreComercial) { nombreComercial = it }
-            PublishInputFieldDesign("RUT", rut) { rut = it }
-            PublishInputFieldDesign("Razón social registrada", razonSocial) { razonSocial = it }
-
-            // Ciudad / Región (Usando componente común)
-            LocationSelectorField(
-                label = "Ciudad / Región",
-                value = if (selectedState.isEmpty()) "<Dato seleccionado anteriormente>" else selectedState,
-                isLoading = isLoadingStates,
-                isEnabled = true,
-                onClick = {
-                    locationSearchQuery = ""
-                    showStateDialog = true
-                }
-            )
-
-            // Comuna / Localidad (Usando componente común)
-            LocationSelectorField(
-                label = "Comuna / Localidad",
-                value = if (selectedCity.isEmpty()) "<Dato seleccionado anteriormente>" else selectedCity,
-                isLoading = isLoadingCities,
-                isEnabled = true,
-                onClick = {
-                    locationSearchQuery = ""
-                    showCityDialog = true
-                }
-            )
-
-            // Sector
-            Text("Selecciona el sector", color = Amarriloo, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
-            ExposedDropdownMenuBox(
-                expanded = sectorExpanded,
-                onExpandedChange = { sectorExpanded = !sectorExpanded },
-                modifier = Modifier.fillMaxWidth()
+        if (isLoadingOffer) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = Amarriloo)
+            }
+        } else {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp).verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.Start
             ) {
-                OutlinedTextField(
-                    value = if(sector.isEmpty()) "<Dato seleccionado anteriormente>" else sector,
-                    onValueChange = {},
-                    readOnly = true,
-                    modifier = Modifier.fillMaxWidth().menuAnchor(),
-                    textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
-                    trailingIcon = { Icon(if (sectorExpanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown, null, tint = Amarriloo) },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Amarriloo,
-                        unfocusedBorderColor = Color.Gray,
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White
-                    )
+                Spacer(modifier = Modifier.height(24.dp))
+
+                PublishInputFieldDesign("Título de la Práctica", titulo) { titulo = it }
+                PublishInputFieldDesign("Descripción de tareas", descripcion) { descripcion = it }
+                PublishInputFieldDesign("Requisitos", requisitos) { requisitos = it }
+                PublishInputFieldDesign("Pago o Beneficios", pagoOBeneficios) { pagoOBeneficios = it }
+
+                // Ciudad / Región
+                LocationSelectorField(
+                    label = "Región",
+                    value = if (region.isEmpty()) "Seleccionar..." else region,
+                    isLoading = isLoadingStates,
+                    isEnabled = true,
+                    onClick = {
+                        locationSearchQuery = ""
+                        showStateDialog = true
+                    }
                 )
-                ExposedDropdownMenu(expanded = sectorExpanded, onDismissRequest = { sectorExpanded = false }, modifier = Modifier.background(Color.White)) {
-                    sectors.forEach { s ->
-                        DropdownMenuItem(text = { Text(s, color = Color.Black) }, onClick = { sector = s; sectorExpanded = false })
+
+                // Comuna / Localidad
+                LocationSelectorField(
+                    label = "Comuna",
+                    value = if (comuna.isEmpty()) "Seleccionar..." else comuna,
+                    isLoading = isLoadingCities,
+                    isEnabled = true,
+                    onClick = {
+                        locationSearchQuery = ""
+                        showCityDialog = true
+                    }
+                )
+
+                // Sector
+                Text("Área de la Práctica", color = Amarriloo, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
+                ExposedDropdownMenuBox(
+                    expanded = sectorExpanded,
+                    onExpandedChange = { sectorExpanded = !sectorExpanded },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    OutlinedTextField(
+                        value = area,
+                        onValueChange = {},
+                        readOnly = true,
+                        modifier = Modifier.fillMaxWidth().menuAnchor(),
+                        textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
+                        trailingIcon = { Icon(if (sectorExpanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown, null, tint = Amarriloo) },
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Amarriloo,
+                            unfocusedBorderColor = Color.Gray,
+                            focusedTextColor = Color.White,
+                            unfocusedTextColor = Color.White
+                        )
+                    )
+                    ExposedDropdownMenu(expanded = sectorExpanded, onDismissRequest = { sectorExpanded = false }, modifier = Modifier.background(Color.White)) {
+                        sectors.forEach { s ->
+                            DropdownMenuItem(text = { Text(s, color = Color.Black) }, onClick = { area = s; sectorExpanded = false })
+                        }
                     }
                 }
-            }
 
-            PublishInputFieldDesign("N° de trabajadores", numTrabajadores, placeholder = "<Dato seleccionado anteriormente>", keyboardType = KeyboardType.Number) { numTrabajadores = it }
-            PublishInputFieldDesign("N° de vacantes anuales", numVacantes, placeholder = "<Dato seleccionado anteriormente>", keyboardType = KeyboardType.Number) { numVacantes = it }
-
-            Text("Activo por:", color = Amarriloo, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
-            OutlinedTextField(
-                value = tiempoActivo,
-                onValueChange = { tiempoActivo = it },
-                readOnly = true,
-                modifier = Modifier.fillMaxWidth(),
-                textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
-                trailingIcon = { Icon(Icons.Default.ArrowDropDown, null, tint = Amarriloo) },
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Amarriloo,
-                    unfocusedBorderColor = Color.Gray,
-                    focusedTextColor = Color.White,
-                    unfocusedTextColor = Color.White
+                // MODALIDAD
+                Text("Modalidad", color = Amarriloo, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
+                DropdownModalidad(
+                    opcionSeleccionada = modalidadState,
+                    onOpcionSeleccionada = { nuevaOpcion -> modalidadState = nuevaOpcion }
                 )
-            )
 
-            Spacer(modifier = Modifier.height(24.dp))
+                PublishInputFieldDesign("Fecha Inicio", fechaInicio, placeholder = "YYYY-MM-DD") { fechaInicio = it }
+                PublishInputFieldDesign("Fecha Término", fechaFin, placeholder = "YYYY-MM-DD") { fechaFin = it }
 
-            // Pregunta de eliminación
-            Text("¿Deseas eliminar esta oferta?", color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color.White)
-                    .border(1.dp, Color.Gray, RoundedCornerShape(12.dp)),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier.weight(1f).fillMaxHeight().clickable { deleteSelection = true }.background(if (deleteSelection) Color(0xFFFFEBEE) else Color.Transparent),
-                    contentAlignment = Alignment.Center
+                PublishInputFieldDesign("Cupos disponibles", cuposDisponibles, keyboardType = KeyboardType.Number) { if (it.all { c -> c.isDigit() }) cuposDisponibles = it }
+                PublishInputFieldDesign("Duración de práctica (en días)", duracionDias, keyboardType = KeyboardType.Number) { if (it.all { c -> c.isDigit() }) duracionDias = it }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Pregunta de eliminación
+                Text("¿Deseas eliminar esta oferta?", color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color.White)
+                        .border(1.dp, Color.Gray, RoundedCornerShape(12.dp)),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Si", color = if (deleteSelection) Color.Red else Color.Gray, fontWeight = FontWeight.Bold)
+                    Box(
+                        modifier = Modifier.weight(1f).fillMaxHeight().clickable { deleteSelection = true }.background(if (deleteSelection) Color(0xFFFFEBEE) else Color.Transparent),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("Si", color = if (deleteSelection) Color.Red else Color.Gray, fontWeight = FontWeight.Bold)
+                    }
+                    Box(modifier = Modifier.fillMaxHeight().width(1.dp).background(Color.Gray))
+                    Box(
+                        modifier = Modifier.weight(1f).fillMaxHeight().clickable { deleteSelection = false }.background(if (!deleteSelection) Color(0xFFE8F5E9) else Color.Transparent),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("No", color = if (!deleteSelection) Color(0xFF2E7D32) else Color.Gray, fontWeight = FontWeight.Bold)
+                    }
                 }
-                Box(modifier = Modifier.fillMaxHeight().width(1.dp).background(Color.Gray))
-                Box(
-                    modifier = Modifier.weight(1f).fillMaxHeight().clickable { deleteSelection = false }.background(if (!deleteSelection) Color(0xFFE8F5E9) else Color.Transparent),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("No", color = if (!deleteSelection) Color(0xFF2E7D32) else Color.Gray, fontWeight = FontWeight.Bold)
+
+                if (mensajeError.isNotEmpty()) {
+                    Text(text = mensajeError, color = Color.Red, modifier = Modifier.padding(top = 8.dp))
                 }
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                // Botón Modificar
+                ButtonClass(
+                    modifier = Modifier.fillMaxWidth(),
+                    Texto = "Modificar",
+                    onClick = {
+                        val offerId = currentOffer?.id_oferta_practica?.toString()
+                        if (offerId != null) {
+                            scope.launch(Dispatchers.IO) {
+                                try {
+                                    val updatedOffer = currentOffer!!.copy(
+                                        titulo = titulo,
+                                        descripcion = descripcion,
+                                        requisitos = requisitos,
+                                        area = area,
+                                        cupos_disponibles = cuposDisponibles.toIntOrNull() ?: 0,
+                                        duracion_dias = duracionDias.toIntOrNull() ?: 0,
+                                        region = region,
+                                        comuna = comuna,
+                                        modalidad = modalidadState,
+                                        fecha_inicio = fechaInicio,
+                                        fecha_fin = fechaFin,
+                                        pago_o_beneficios = pagoOBeneficios
+                                    )
+                                    val response = RetrofitClient.apiService.updateOffer(offerId, updatedOffer)
+                                    withContext(Dispatchers.Main) {
+                                        if (response.isSuccessful) {
+                                            showSuccessDialog = true
+                                        } else {
+                                            mensajeError = "Error al actualizar"
+                                        }
+                                    }
+                                } catch (e: Exception) {
+                                    withContext(Dispatchers.Main) {
+                                        mensajeError = "Error de conexión"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                )
+                Spacer(modifier = Modifier.height(40.dp))
             }
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            // Botón Modificar Naranja
-            ButtonClass(
-                modifier = Modifier.fillMaxWidth(),
-                Texto = "Modificar",
-                onClick = onEditSuccess
-            )
-            Spacer(modifier = Modifier.height(40.dp))
         }
     }
 
     if (showStateDialog) {
         LocationSearchDialog(
-            title = "Seleccionar Ciudad/Región",
+            title = "Seleccionar Región",
             list = states,
             query = locationSearchQuery,
             onQueryChange = { locationSearchQuery = it },
-            onSelect = { selectedState = it; showStateDialog = false },
+            onSelect = { region = it; showStateDialog = false },
             onDismiss = { showStateDialog = false }
         )
     }
 
     if (showCityDialog) {
         LocationSearchDialog(
-            title = "Seleccionar Comuna/Localidad",
+            title = "Seleccionar Comuna",
             list = cities,
             query = locationSearchQuery,
             onQueryChange = { locationSearchQuery = it },
-            onSelect = { selectedCity = it; showCityDialog = false },
+            onSelect = { comuna = it; showCityDialog = false },
             onDismiss = { showCityDialog = false }
         )
     }

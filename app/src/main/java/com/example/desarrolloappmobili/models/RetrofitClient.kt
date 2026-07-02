@@ -9,7 +9,7 @@ object RetrofitClient {
      *  - Si usas EMULADOR: "http://10.0.2.2:3000"
      *  - Si usas CELULAR REAL: IP de tu Kali (ej: "http://192.168.100.4:3000")
      */
-    private const val BASE_URL = "http://192.168.1.12:3000/"
+    private const val BASE_URL = "http://192.168.100.4:3000"
 
     val apiService: ApiService by lazy {
         Retrofit.Builder()

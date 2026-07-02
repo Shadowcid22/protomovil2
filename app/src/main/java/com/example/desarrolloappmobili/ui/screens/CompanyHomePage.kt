@@ -18,7 +18,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.desarrolloappmobili.data.UserSession
+import com.example.desarrolloappmobili.models.RetrofitClient
 import com.example.desarrolloappmobili.ui.theme.Amarriloo
+import kotlinx.coroutines.launch
 
 @Composable
 fun CompanyHomePage(
@@ -31,9 +34,33 @@ fun CompanyHomePage(
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showNoOffersDialog by remember { mutableStateOf(false) }
+    var hasPublishedOffers by remember { mutableStateOf(true) } // Por defecto true para no bloquear mientras carga
     
-    // Simulación de si hay ofertas publicadas (puedes cambiarlo a true para probar)
-    val hasPublishedOffers = false 
+    // Verificar si la empresa tiene ofertas cada vez que se entra al Home
+    LaunchedEffect(Unit) {
+        val idEmpresa = UserSession.id_empresa
+        println("DEBUG_HOME: Verificando ofertas para empresa ID: '$idEmpresa'")
+        
+        if (idEmpresa != null) {
+            try {
+                val response = RetrofitClient.apiService.getPracticasPorEmpresa(idEmpresa)
+                if (response.isSuccessful) {
+                    val lista = response.body()
+                    hasPublishedOffers = lista?.isNotEmpty() == true
+                    println("DEBUG_HOME: Ofertas encontradas: ${lista?.size ?: 0}")
+                } else {
+                    println("DEBUG_HOME: Error API: ${response.code()}")
+                    hasPublishedOffers = false
+                }
+            } catch (e: Exception) {
+                println("DEBUG_HOME: Excepción: ${e.message}")
+                hasPublishedOffers = false
+            }
+        } else {
+            println("DEBUG_HOME: ID Empresa es NULL")
+            hasPublishedOffers = false
+        }
+    }
 
     BackgroundWrapper {
         Box(modifier = Modifier.fillMaxSize()) {

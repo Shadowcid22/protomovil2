@@ -25,11 +25,5 @@ data class LoginRequest(
 
 data class LoginResponse(
     val mensaje: String,
-    val usuario: UsuarioData?
-)
-
-data class UsuarioData(
-    val nombre: String,
-    val correo: String,
-    val rut: String
+    val usuario: Estudiante?
 )

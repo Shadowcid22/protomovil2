@@ -81,10 +81,14 @@ fun CompanyPublishOfferPage(onBack: () -> Unit, onPublishSuccess: () -> Unit) {
 
 
     if (showSuccessDialog) {
-        SuccessRegistrationDialog(onDismiss = {
-            showSuccessDialog = false
-            onPublishSuccess()
-        })
+        SuccessActionDialog(
+            title = "¡Publicación Exitosa!",
+            message = "Tu oferta de práctica ha sido publicada correctamente.",
+            onDismiss = {
+                showSuccessDialog = false
+                onPublishSuccess()
+            }
+        )
     }
 
     LaunchedEffect(selectedCountry) {
@@ -237,7 +241,7 @@ fun CompanyPublishOfferPage(onBack: () -> Unit, onPublishSuccess: () -> Unit) {
 
                     // 1. Verificar la sesión
                     val idEmpresaSesion = UserSession.id_empresa
-                    println("DEBUG_MONGO: [CHECKPOINT 2] ID recuperado de la sesión: '$idEmpresaSesion'")
+                    println("DEBUG_MONGO: [CHECKPOINT 2] ID recuperado de la sesión: $idEmpresaSesion")
 
                     if (idEmpresaSesion.isNullOrEmpty()) {
                         println("DEBUG_MONGO: [BLOQUEO] La sesión está vacía. No se continuará.")

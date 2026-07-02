@@ -40,6 +40,8 @@ fun CompanyViewOffersPage(onBack: () -> Unit) {
 
     LaunchedEffect(Unit) {
         val idEmpresa = UserSession.id_empresa
+        println("DEBUG_VIEW: Cargando ofertas para empresa: '$idEmpresa'")
+        
         if (idEmpresa != null) {
             try {
                 val response = withContext(Dispatchers.IO) {
@@ -47,20 +49,25 @@ fun CompanyViewOffersPage(onBack: () -> Unit) {
                 }
                 if (response.isSuccessful) {
                     val offers = response.body() ?: emptyList()
+                    println("DEBUG_VIEW: Ofertas recibidas: ${offers.size}")
                     activeOffers.clear()
                     finishedOffers.clear()
                     activeOffers.addAll(offers.filter { it.estado == "abierta" })
                     finishedOffers.addAll(offers.filter { it.estado != "abierta" })
+                    println("DEBUG_VIEW: Activas: ${activeOffers.size}, Finalizadas: ${finishedOffers.size}")
                 } else {
+                    println("DEBUG_VIEW: Error API ${response.code()} - ${response.errorBody()?.string()}")
                     errorMessage = "Error al obtener las ofertas: ${response.code()}"
                 }
             } catch (e: Exception) {
+                println("DEBUG_VIEW: Excepción: ${e.message}")
                 errorMessage = "Error de conexión: ${e.message}"
             } finally {
                 isLoading = false
             }
         } else {
-            errorMessage = "No se ha iniciado sesión correctamente."
+            println("DEBUG_VIEW: id_empresa es NULL en UserSession")
+            errorMessage = "No se ha iniciado sesión correctamente (ID faltante)."
             isLoading = false
         }
     }
