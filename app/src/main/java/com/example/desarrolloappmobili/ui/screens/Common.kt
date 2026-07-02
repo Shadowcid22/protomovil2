@@ -639,3 +639,21 @@ fun DropdownModalidad(
         }
     }
 }
+
+@Composable
+fun OfferPlaceholderCard(title: String, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+            .clickable { onClick() },
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Text(
+            text = title,
+            modifier = Modifier.padding(16.dp),
+            color = Color.Black,
+            fontWeight = FontWeight.Bold
+        )
+    }}
