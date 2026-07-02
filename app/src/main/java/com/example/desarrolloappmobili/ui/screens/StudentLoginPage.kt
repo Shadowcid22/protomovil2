@@ -100,7 +100,7 @@ fun StudentLoginPage(onBack: () -> Unit, onLoginSuccess: () -> Unit, onRegisterC
             }
 
             Spacer(modifier = Modifier.height(8.dp))
-            Text("¿Has olvidado la contraseña?", color = Amarriloo, fontSize = 12.sp, textDecoration = TextDecoration.Underline, modifier = Modifier.clickable { })
+            //Text("¿Has olvidado la contraseña?", color = Amarriloo, fontSize = 12.sp, textDecoration = TextDecoration.Underline, modifier = Modifier.clickable { })
             Text("Registrarse", color = Amarriloo, fontSize = 12.sp, textDecoration = TextDecoration.Underline, modifier = Modifier.clickable { onRegisterClick() })
 
             Spacer(modifier = Modifier.height(32.dp))

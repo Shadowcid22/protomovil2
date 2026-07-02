@@ -1,5 +1,6 @@
 package com.example.desarrolloappmobili.models
 
+import com.google.gson.annotations.SerializedName
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -10,7 +11,8 @@ import java.net.URL
 data class  Empresa(
 
     @Contextual
-    val id_empresa: ObjectId? = null,
+    @SerializedName("_id")
+    val id_empresa: String,
     val nombre_empresa: String,
     val rut_empresa: String,
     val direccion: String,
@@ -25,17 +27,18 @@ data class  Empresa(
 data class  loginEmpresaRequest(
     val rut_empresa: String,
     val contrasena: String,
+
 )
 
 data class LoginEmpresaResponse(
-    val mensaje: String,
-    val usuario: UsuarioEmpresaData?,
-    val id_empresa: String = ""
-
+    @SerializedName("mensaje") val mensaje: String?,
+    @SerializedName("usuario") val usuario: UsuarioDataEmpresa?
 )
 
-data class UsuarioEmpresaData(
-    val nombre: String,
-    val correo: String,
-    val rut: String
+data class UsuarioDataEmpresa(
+    @SerializedName("nombre") val nombre: String?,
+    @SerializedName("correo") val correo: String?,
+    @SerializedName("rut_empresa") val rut_empresa: String?,
+    // Este nombre DEBE coincidir exactamente con el del backend:
+    @SerializedName("id_empresa") val id_empresa: String?
 )

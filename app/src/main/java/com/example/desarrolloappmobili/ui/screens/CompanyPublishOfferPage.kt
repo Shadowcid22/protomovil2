@@ -233,8 +233,32 @@ fun CompanyPublishOfferPage(onBack: () -> Unit, onPublishSuccess: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 Texto = "Crear nueva oferta",
                 onClick = {
+                    println("DEBUG_MONGO: [CHECKPOINT 1] Se presionó el botón 'Crear nueva oferta'")
+
+                    // 1. Verificar la sesión
+                    val idEmpresaSesion = UserSession.id_empresa
+                    println("DEBUG_MONGO: [CHECKPOINT 2] ID recuperado de la sesión: '$idEmpresaSesion'")
+
+                    if (idEmpresaSesion.isNullOrEmpty()) {
+                        println("DEBUG_MONGO: [BLOQUEO] La sesión está vacía. No se continuará.")
+                        mensajeError = "Sesión expirada o inválida."
+                        return@ButtonClass
+                    }
+
+                    // 2. Verificar campos obligatorios
+                    println("DEBUG_MONGO: [CHECKPOINT 3] Validando campos de texto. Titulo: '$titulo', Descripcion: '$descripcion'")
+                    if (titulo.isEmpty() || descripcion.isEmpty()) {
+                        println("DEBUG_MONGO: [BLOQUEO] Campos obligatorios vacíos.")
+                        mensajeError = "Por favor, completa los campos obligatorios."
+                        return@ButtonClass
+                    }
+
+                    mensajeError = ""
+
+                    // 3. Crear el Objeto
+                    println("DEBUG_MONGO: [CHECKPOINT 4] Intentando construir el objeto OfertaPractica")
                     val nuevaOferta = OfertaPractica(
-                        id_empresa = UserSession.idEmpresaConectada ?: "", // <-- Asegúrate de que esta línea exista y tenga el ?: ""
+                        id_empresa = idEmpresaSesion,
                         titulo = titulo,
                         descripcion = descripcion,
                         requisitos = requisitos,
@@ -249,32 +273,38 @@ fun CompanyPublishOfferPage(onBack: () -> Unit, onPublishSuccess: () -> Unit) {
                         pago_o_beneficios = pagoOBeneficios,
                         preguntas_postulacion = questions.toList()
                     )
+                    println("DEBUG_MONGO: [CHECKPOINT 5] Objeto creado con éxito: $nuevaOferta")
+
+                    // 4. Disparar Corrutina
+                    println("DEBUG_MONGO: [CHECKPOINT 6] Lanzando el Scope Asíncrono (Dispatchers.IO)")
                     scope.launch(Dispatchers.IO) {
                         try {
-                            // Llamamos a la función publicarPractica que agregaste a tu ApiService
+                            println("DEBUG_MONGO: [CHECKPOINT 7] Entrando al bloque try. Ejecutando llamada HTTP con Retrofit...")
+
                             val response = RetrofitClient.apiService.publicarPractica(nuevaOferta)
+
+                            println("DEBUG_MONGO: [CHECKPOINT 8] Petición finalizada. Código HTTP recibido: ${response.code()}")
 
                             withContext(Dispatchers.Main) {
                                 if (response.isSuccessful) {
-                                    // Si sale bien, mostramos tu diálogo de éxito
+                                    println("DEBUG_MONGO: [ÉXITO TOTAL] Guardado en MongoDB.")
                                     showSuccessDialog = true
-                                    // También podrías llamar a onPublishSuccess() aquí si prefieres
                                 } else {
-                                    // Si hay un error 400 o 500, le avisamos a la empresa
-                                    mensajeError = "Error al publicar la oferta: ${response.code()}"
+                                    val errorBody = response.errorBody()?.string()
+                                    println("DEBUG_MONGO: [RECHAZADO POR BACKEND] Código: ${response.code()} | Detalle: $errorBody")
+                                    mensajeError = "Error del servidor: $errorBody"
                                 }
                             }
                         } catch (e: Exception) {
                             withContext(Dispatchers.Main) {
-                                // Si el servidor está apagado o hay problema de red
-                                mensajeError = "Error de conexión. Verifica que el servidor esté encendido."
+                                println("DEBUG_MONGO: [FALLO CRÍTICO DE RED] No se pudo conectar al servidor.")
+                                println("DEBUG_MONGO: [DETALLE EXCEPCIÓN]: ${e.localizedMessage}")
+                                e.printStackTrace()
+                                mensajeError = "Error de conexión."
                             }
                         }
                     }
-
-                    onPublishSuccess()
-                }
-            )
+                })
             Spacer(modifier = Modifier.height(40.dp))
         }
     }

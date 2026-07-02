@@ -1,5 +1,6 @@
 package com.example.desarrolloappmobili.ui.screens
 
+import android.content.Intent
 import android.util.Log.e
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -145,19 +146,23 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit,onRegisterCl
                     scope.launch(Dispatchers.IO) {
                         try {
                             val response = RetrofitClient.apiService.loginEmpresa(
-                                loginEmpresaRequest(rut , password)
+                                loginEmpresaRequest(rut, password)
                             )
                             withContext(Dispatchers.Main) {
-                                if (response.isSuccessful) {onLoginsuccess()
-                                val cuerpoRespuesta = response.body()
-                                UserSession.idEmpresaConectada = cuerpoRespuesta?.id_empresa
-                                }
-                                else {
-                                    mensajeError = when(response.code()) {
-                                        404 -> "Correo no registrado"
-                                        401 -> "Contraseña incorrecta"
-                                        else -> "Error: ${response.code()}"
+                                if (response.isSuccessful) {
+                                    val cuerpoRespuesta = response.body()
+                                    val idRecuperado = cuerpoRespuesta?.usuario?.id_empresa
+
+                                    if (idRecuperado != null && idRecuperado.isNotBlank()) {
+                                        UserSession.id_empresa = idRecuperado
+                                        println("DEBUG_LOGIN: ID recibido del servidor JSON -> '$idRecuperado'")
+                                        println("DEBUG_LOGIN: Confirmado en UserSession -> '${UserSession.id_empresa}'")
+                                        onLoginsuccess()
+                                    } else {
+                                        mensajeError = "El servidor no envió un ID de empresa válido o la respuesta está vacía."
                                     }
+                                } else {
+                                    mensajeError = "Credenciales incorrectas o error en el servidor"
                                 }
                             }
                         } catch (e: Exception) {
@@ -171,7 +176,6 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit,onRegisterCl
                 modifier = Modifier.fillMaxWidth(),
                 Texto = "Ingresar"
             )
-
         }
     }
 }

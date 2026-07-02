@@ -244,6 +244,7 @@ fun CompanyRegister(onBack: () -> Unit, onRegisterSuccess: () -> Unit) {
                 }
 
                 val nuevoEmpresa = Empresa(
+                    id_empresa = "",
                  nombre_empresa = nombreEmpresa,
                     rut_empresa = rutEmpresa,
                 direccion = direccion,

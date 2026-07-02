@@ -15,6 +15,8 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.DesarrolloAppMobilI"
         android:usesCleartextTraffic="true"
+        android:enableOnBackInvokedCallback="true"
+        tools:targetApi="33"
         >
         <activity
             android:name=".MainActivity"
