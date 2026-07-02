@@ -34,11 +34,11 @@ fun CompanyEditOfferPage(onBack: () -> Unit, onEditSuccess: () -> Unit) {
     var nombreComercial by remember { mutableStateOf("<Datos ingresados anteriormente>") }
     var rut by remember { mutableStateOf("<Datos ingresados anteriormente>") }
     var razonSocial by remember { mutableStateOf("<Datos ingresados anteriormente>") }
-    
+
     var selectedCountry by remember { mutableStateOf("Chile") }
-    var selectedState by remember { mutableStateOf("") } 
-    var selectedCity by remember { mutableStateOf("") }  
-    
+    var selectedState by remember { mutableStateOf("") }
+    var selectedCity by remember { mutableStateOf("") }
+
     var sector by remember { mutableStateOf("") }
     var numTrabajadores by remember { mutableStateOf("") }
     var numVacantes by remember { mutableStateOf("") }
@@ -50,13 +50,13 @@ fun CompanyEditOfferPage(onBack: () -> Unit, onEditSuccess: () -> Unit) {
     var showStateDialog by remember { mutableStateOf(false) }
     var showCityDialog by remember { mutableStateOf(false) }
     var locationSearchQuery by remember { mutableStateOf("") }
-    
+
     val sectors = listOf(
         "Gastronomía", "Programación", "Electricidad", "Construcción",
         "Forestal", "Electrónica", "Telecomunicaciones", "Minería",
         "Química industrial", "Gráfica", "Contabilidad", "Enfermería"
     )
-    
+
     var states by remember { mutableStateOf<List<String>>(emptyList()) }
     var cities by remember { mutableStateOf<List<String>>(emptyList()) }
     var isLoadingStates by remember { mutableStateOf(false) }
@@ -87,13 +87,13 @@ fun CompanyEditOfferPage(onBack: () -> Unit, onEditSuccess: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Regresar",
-                        tint = Amarriloo,
-                        modifier = Modifier.size(32.dp)
-                    )
-                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Regresar",
+                    tint = Amarriloo,
+                    modifier = Modifier.size(32.dp)
+                )
+            }
             Text(text = "Ingrese los cambios", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Amarriloo, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
             Spacer(modifier = Modifier.width(48.dp))
         }
@@ -107,16 +107,16 @@ fun CompanyEditOfferPage(onBack: () -> Unit, onEditSuccess: () -> Unit) {
             PublishInputFieldDesign("Nombre comercial de la empresa", nombreComercial) { nombreComercial = it }
             PublishInputFieldDesign("RUT", rut) { rut = it }
             PublishInputFieldDesign("Razón social registrada", razonSocial) { razonSocial = it }
-            
+
             // Ciudad / Región (Usando componente común)
             LocationSelectorField(
                 label = "Ciudad / Región",
                 value = if (selectedState.isEmpty()) "<Dato seleccionado anteriormente>" else selectedState,
                 isLoading = isLoadingStates,
                 isEnabled = true,
-                onClick = { 
+                onClick = {
                     locationSearchQuery = ""
-                    showStateDialog = true 
+                    showStateDialog = true
                 }
             )
 
@@ -126,9 +126,9 @@ fun CompanyEditOfferPage(onBack: () -> Unit, onEditSuccess: () -> Unit) {
                 value = if (selectedCity.isEmpty()) "<Dato seleccionado anteriormente>" else selectedCity,
                 isLoading = isLoadingCities,
                 isEnabled = true,
-                onClick = { 
+                onClick = {
                     locationSearchQuery = ""
-                    showCityDialog = true 
+                    showCityDialog = true
                 }
             )
 

@@ -28,36 +28,27 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.desarrolloappmobili.R
+import com.example.desarrolloappmobili.models.OfertaPractica
 import com.example.desarrolloappmobili.ui.theme.*
-
-// Data class para simular las ofertas
-data class InternshipOffer(
-    val id: Int,
-    val companyName: String,
-    val description: String,
-    val date: String,
-    val questions: List<String> = emptyList() // Las preguntas ahora vienen de la empresa
-)
+import com.example.desarrolloappmobili.ui.viewmodel.PracticaViewModel
 
 @Composable
 fun StudentHomePage(
     onLogout: () -> Unit,
     onSettingsClick: () -> Unit,
-    onNotificationsClick: () -> Unit
+    onNotificationsClick: () -> Unit,
+    viewModel: PracticaViewModel = viewModel()
 ) {
     var showFilter by remember { mutableStateOf(false) }
     var showQuestionsDialog by remember { mutableStateOf(false) }
     var showSuccessDialog by remember { mutableStateOf(false) }
     var showLogoutDialog by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
-    var selectedOffer by remember { mutableStateOf<InternshipOffer?>(null) }
+    var selectedOffer by remember { mutableStateOf<OfertaPractica?>(null) }
 
-    val dummyOffers = listOf(
-        InternshipOffer(1, "Nombre empresa", "bla bla bla...", ""),
-        InternshipOffer(2, "Nombre empresa", "bla bla bla...", ""),
-        InternshipOffer(3, "Nombre empresa", "bla bla bla...", "")
-    )
+    val offers = viewModel.ofertasPractica
 
     BackgroundWrapper {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -66,7 +57,6 @@ fun StudentHomePage(
                     .fillMaxSize()
                     .padding(16.dp)
             ) {
-                // 1. Header (Perfil, Configuración, Notificaciones)
                 TopHeader(
                     onLogoutClick = { showLogoutDialog = true },
                     onSettingsClick = onSettingsClick,
@@ -75,7 +65,6 @@ fun StudentHomePage(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // 2. Barra de búsqueda y Filtro
                 SearchBarWithFilter(
                     query = searchQuery,
                     onQueryChange = { searchQuery = it },
@@ -84,29 +73,34 @@ fun StudentHomePage(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // 3. Lista de Ofertas
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    items(dummyOffers) { offer ->
-                        OfferCard(
-                            offer = offer,
-                            onPostularClick = { 
-                                selectedOffer = offer
-                                showQuestionsDialog = true 
-                            }
-                        )
+                if (offers.isEmpty()) {
+                    Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = Amarriloo)
+                    }
+                } else {
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        val filteredOffers = offers.filter { it.titulo.contains(searchQuery, ignoreCase = true) }
+
+                        items(filteredOffers) { offer ->
+                            OfferCard(
+                                offer = offer,
+                                onPostularClick = {
+                                    selectedOffer = offer
+                                    showQuestionsDialog = true
+                                }
+                            )
+                        }
                     }
                 }
             }
 
-            // Overlay de Filtro (Si está activo)
             if (showFilter) {
                 FilterOverlay(onDismiss = { showFilter = false })
             }
 
-            // Diálogo de Preguntas de Postulación (Cargadas dinámicamente)
             if (showQuestionsDialog && selectedOffer != null) {
                 PostulationQuestionsDialog(
                     offer = selectedOffer!!,
@@ -118,12 +112,10 @@ fun StudentHomePage(
                 )
             }
 
-            // Diálogo de Éxito
             if (showSuccessDialog) {
                 SuccessPostulationDialog(onDismiss = { showSuccessDialog = false })
             }
 
-            // Diálogo de Cerrar Sesión
             if (showLogoutDialog) {
                 LogoutConfirmationDialog(
                     onConfirm = {
@@ -136,22 +128,20 @@ fun StudentHomePage(
         }
     }
 }
-//for ()
+
 @Composable
-fun PostulationQuestionsDialog(offer: InternshipOffer, onFinish: () -> Unit, onDismiss: () -> Unit) {
-    // Almacena las respuestas dinámicamente
+fun PostulationQuestionsDialog(offer: OfertaPractica, onFinish: () -> Unit, onDismiss: () -> Unit) {
     val answers = remember { mutableStateMapOf<Int, String>() }
-    
-    // El botón aparece si no hay preguntas O si todas las preguntas de la empresa fueron respondidas
-    val allAnswered = offer.questions.isEmpty() || 
-                      offer.questions.indices.all { answers[it]?.isNotBlank() == true }
-    
+    val questions = offer.preguntas_postulacion
+    val allAnswered = questions.isEmpty() ||
+            questions.indices.all { answers[it]?.isNotBlank() == true }
+
     val textColor = if (isSystemInDarkTheme()) Color.White else Color.Black
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            val titleText = if (offer.questions.isEmpty()) "Confirmar Postulación" else "Preguntas de ${offer.companyName}"
+            val titleText = if (questions.isEmpty()) "Confirmar Postulación" else "Preguntas de Postulación"
             Text(text = titleText, fontWeight = FontWeight.Bold, color = textColor)
         },
         text = {
@@ -159,13 +149,13 @@ fun PostulationQuestionsDialog(offer: InternshipOffer, onFinish: () -> Unit, onD
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
             ) {
-                if (offer.questions.isEmpty()) {
+                if (questions.isEmpty()) {
                     Text(
-                        text = "¿Estás seguro de que deseas postular a la oferta de ${offer.companyName}?",
+                        text = "¿Estás seguro de que deseas postular a la oferta: ${offer.titulo}?",
                         color = textColor
                     )
                 } else {
-                    offer.questions.forEachIndexed { index, question ->
+                    questions.forEachIndexed { index, question ->
                         Column {
                             Text(text = "${index + 1}. $question", color = textColor, fontSize = 14.sp)
                             OutlinedTextField(
@@ -181,7 +171,6 @@ fun PostulationQuestionsDialog(offer: InternshipOffer, onFinish: () -> Unit, onD
             }
         },
         confirmButton = {
-            // El botón de postular aparece si se cumple la validación
             if (allAnswered) {
                 Button(
                     onClick = onFinish,
@@ -192,7 +181,7 @@ fun PostulationQuestionsDialog(offer: InternshipOffer, onFinish: () -> Unit, onD
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
-                        "Finalizar y Postular", 
+                        "Finalizar y Postular",
                         fontWeight = FontWeight.Bold,
                         color = if (isSystemInDarkTheme()) Color.White else Color.Black
                     )
@@ -220,7 +209,6 @@ fun TopHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Información del Estudiante
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
@@ -259,7 +247,6 @@ fun TopHeader(
             }
         }
 
-        // Botones de Acción (Ajustes, Notificaciones y Cerrar Sesión)
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onSettingsClick) {
                 Icon(Icons.Default.Settings, contentDescription = "Configuración", tint = Amarriloo, modifier = Modifier.size(32.dp))
@@ -291,13 +278,13 @@ fun SearchBarWithFilter(
         OutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
-            placeholder = { Text("Search..") },
+            placeholder = { Text("Buscar..") },
             modifier = Modifier
                 .weight(1f)
                 .height(56.dp)
                 .background(Color.White, RoundedCornerShape(8.dp)),
             trailingIcon = {
-                Icon(Icons.Default.MoreVert, contentDescription = null)
+                Icon(Icons.Default.Search, contentDescription = null)
             },
             shape = RoundedCornerShape(8.dp)
         )
@@ -317,7 +304,7 @@ fun SearchBarWithFilter(
 }
 
 @Composable
-fun OfferCard(offer: InternshipOffer, onPostularClick: () -> Unit) {
+fun OfferCard(offer: OfertaPractica, onPostularClick: () -> Unit) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Card(
             shape = RoundedCornerShape(24.dp),
@@ -331,9 +318,8 @@ fun OfferCard(offer: InternshipOffer, onPostularClick: () -> Unit) {
                         .padding(16.dp)
                         .fillMaxWidth()
                 ) {
-                    // Imagen de la empresa
                     Image(
-                        painter = painterResource(id = R.drawable.ic_launcher_background), // Placeholder
+                        painter = painterResource(id = R.drawable.ic_launcher_background),
                         contentDescription = "Empresa Logo",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
@@ -346,12 +332,12 @@ fun OfferCard(offer: InternshipOffer, onPostularClick: () -> Unit) {
 
                     Column {
                         Text(
-                            text = offer.companyName,
+                            text = offer.titulo,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = offer.description,
+                            text = offer.descripcion,
                             fontSize = 10.sp,
                             lineHeight = 14.sp,
                             color = Color.DarkGray
@@ -359,7 +345,6 @@ fun OfferCard(offer: InternshipOffer, onPostularClick: () -> Unit) {
                     }
                 }
 
-                // Icono de Timer (Naranja)
                 Surface(
                     shape = CircleShape,
                     color = NaranjaTimer,
@@ -381,19 +366,20 @@ fun OfferCard(offer: InternshipOffer, onPostularClick: () -> Unit) {
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Botones debajo de la card
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             ButtonClass(
-                onClick = { /* Info */ },
-                Texto = "Más información"
+                modifier = Modifier.weight(1f),
+                Texto = "Más información",
+                onClick = { /* Info */ }
             )
 
             ButtonClass2(
-                onClick = onPostularClick,
-                Texto = "Postular"
+                modifier = Modifier.weight(1f),
+                Texto = "Postular",
+                onClick = onPostularClick
             )
         }
     }
@@ -427,7 +413,6 @@ fun FilterOverlay(onDismiss: () -> Unit) {
                     "Química industrial", "Gráfica", "Contabilidad", "Enfermería"
                 )
 
-                // Simulación de Checkboxes en dos columnas
                 Column {
                     categories.chunked(2).forEach { rowItems ->
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

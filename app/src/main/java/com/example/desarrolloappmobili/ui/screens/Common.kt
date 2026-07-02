@@ -76,7 +76,7 @@ fun AppLogo(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun ButtonClass(modifier: Modifier = Modifier, Texto: String, onClick: () -> Unit, enabled: Boolean = true) {
+fun ButtonClass(modifier: Modifier = Modifier, Texto: String, enabled: Boolean = true, onClick: () -> Unit) {
     Button(
         onClick = onClick,
         enabled = enabled,
@@ -641,12 +641,12 @@ fun DropdownModalidad(
 }
 
 @Composable
-fun OfferPlaceholderCard(title: String, onClick: () -> Unit) {
+fun OfferPlaceholderCard(title: String, onClick: (() -> Unit)? = null) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp)
-            .clickable { onClick() },
+            .let { if (onClick != null) it.clickable { onClick() } else it },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
@@ -656,4 +656,5 @@ fun OfferPlaceholderCard(title: String, onClick: () -> Unit) {
             color = Color.Black,
             fontWeight = FontWeight.Bold
         )
-    }}
+    }
+}
