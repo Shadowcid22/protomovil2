@@ -1,5 +1,6 @@
 package com.example.desarrolloappmobili.ui.screens
 
+import android.util.Log.e
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
@@ -17,6 +18,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.TextStyle
+import com.example.desarrolloappmobili.data.SessionManager
 import com.example.desarrolloappmobili.models.LoginRequest
 import com.example.desarrolloappmobili.models.RetrofitClient
 import com.example.desarrolloappmobili.ui.theme.Amarriloo
@@ -116,8 +118,16 @@ fun StudentLoginPage(onBack: () -> Unit, onLoginSuccess: () -> Unit, onRegisterC
                         try {
                             val response = RetrofitClient.apiService.loginEstudiante(LoginRequest(correo = correo, contrasena = password))
                             withContext(Dispatchers.Main) {
-                                if (response.isSuccessful) onLoginSuccess()
-                                else {
+                                if (response.isSuccessful) {
+                                    onLoginSuccess()
+                                    response.body()?.usuario?.let { usuario ->
+                                        SessionManager.guardarSesionEstudiante(
+                                            id = usuario.id_estudiante,
+                                            nombre = usuario.nombre,
+                                            correo = usuario.correo
+                                        )
+                                    }
+                                } else {
                                     mensajeError = when(response.code()) {
                                         404 -> "Correo no registrado"
                                         401 -> "Contraseña incorrecta"

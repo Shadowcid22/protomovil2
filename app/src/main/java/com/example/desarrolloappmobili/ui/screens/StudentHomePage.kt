@@ -137,6 +137,7 @@ fun StudentHomePage(
                     onDismiss = { showInfoDialog = false }
                 )
             }
+
         }
     }
 }

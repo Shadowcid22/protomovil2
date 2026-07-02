@@ -41,7 +41,13 @@ interface ApiService {
         @Path("id") idOferta: String,
         @Body oferta: OfertaPractica
     ): Response<ResponseBody>
+    @POST("api/postulaciones")
+    suspend fun registrarPostulacion(@Body postulacion: PostulacionRequest): Response<PostulacionResponse>
 
+    @GET("api/postulaciones/estudiante/{id_estudiante}")
+    suspend fun getPostulacionesPorEstudiante(
+        @Path("id_estudiante") idEstudiante: String
+    ): Response<List<PostulacionResponse>>
 }
 
 data class RegisterResponse(

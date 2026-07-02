@@ -1,5 +1,6 @@
 package com.example.desarrolloappmobili.models
 
+import com.google.gson.annotations.SerializedName
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
 import org.bson.types.ObjectId
@@ -25,5 +26,12 @@ data class LoginRequest(
 
 data class LoginResponse(
     val mensaje: String,
-    val usuario: Estudiante?
+    val usuario: UsuarioData?
+)
+
+data class UsuarioData(
+    val id_estudiante: String,
+    val nombre: String,
+    val correo: String,
+    val rut: String
 )

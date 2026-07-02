@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.desarrolloappmobili.models.OfertaPractica
+import com.example.desarrolloappmobili.models.PostulacionRequest
 import com.example.desarrolloappmobili.models.RetrofitClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -35,9 +36,27 @@ class PracticaViewModel : ViewModel() {
         }
     }
 
-    fun registrarPostulacion(oferta: OfertaPractica, respuestas: Map<Int, String>) {
+    fun registrarPostulacion(
+        idEstudiante: String,
+        idPractica: String,
+        cartaPresentacion: String,
+        onResult: (Boolean) -> Unit
+    ) {
         viewModelScope.launch {
-            // Lógica para postular a través de la API
+            try {
+                val body = PostulacionRequest(
+                    id_estudiante = idEstudiante,
+                    id_practica = idPractica,
+                    carta_presentacion = cartaPresentacion
+                )
+                val response = withContext(Dispatchers.IO) {
+                    RetrofitClient.apiService.registrarPostulacion(body)
+                }
+                onResult(response.isSuccessful)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                onResult(false)
+            }
         }
     }
 }

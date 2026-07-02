@@ -98,7 +98,7 @@ fun CompanyEditOfferPage(onBack: () -> Unit, onEditSuccess: () -> Unit) {
                 val response = RetrofitClient.apiService.getPracticasPorEmpresa(idEmpresa)
                 if (response.isSuccessful && response.body()?.isNotEmpty() == true) {
                     val offer = response.body()!!.first() 
-                    println("DEBUG_EDIT: Oferta cargada: ${offer.titulo} (ID: ${offer.id_oferta_practica})")
+                    println("DEBUG_EDIT: Oferta cargada: ${offer.titulo} (ID: ${offer.id_practica})")
                     currentOffer = offer
                     titulo = offer.titulo
                     descripcion = offer.descripcion
@@ -284,7 +284,7 @@ fun CompanyEditOfferPage(onBack: () -> Unit, onEditSuccess: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                     Texto = "Modificar",
                     onClick = {
-                        val offerId = currentOffer?.id_oferta_practica?.toString()
+                        val offerId = currentOffer?.id_practica?.toString()
                         if (offerId != null) {
                             scope.launch(Dispatchers.IO) {
                                 try {
