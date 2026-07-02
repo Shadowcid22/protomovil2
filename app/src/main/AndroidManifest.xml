@@ -17,6 +17,8 @@
         android:usesCleartextTraffic="true"
         android:enableOnBackInvokedCallback="true"
         tools:targetApi="33"
+        tools:ignore="UnusedAttribute"
+
         >
         <activity
             android:name=".MainActivity"

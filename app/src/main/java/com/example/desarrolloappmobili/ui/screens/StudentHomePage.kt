@@ -47,6 +47,8 @@ fun StudentHomePage(
     var showLogoutDialog by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedOffer by remember { mutableStateOf<OfertaPractica?>(null) }
+    var showInfoDialog by remember { mutableStateOf(false) }
+    var selectedOfferForInfo by remember { mutableStateOf<OfertaPractica?>(null) }
 
     val offers = viewModel.ofertasPractica
 
@@ -90,6 +92,10 @@ fun StudentHomePage(
                                 onPostularClick = {
                                     selectedOffer = offer
                                     showQuestionsDialog = true
+                                },
+                                onInfoClick = { // <-- Agregas esto
+                                    selectedOfferForInfo = offer
+                                    showInfoDialog = true
                                 }
                             )
                         }
@@ -123,6 +129,12 @@ fun StudentHomePage(
                         onLogout()
                     },
                     onDismiss = { showLogoutDialog = false }
+                )
+            }
+            if (showInfoDialog && selectedOfferForInfo != null) {
+                OfertaInfoDialog(
+                    offer = selectedOfferForInfo!!,
+                    onDismiss = { showInfoDialog = false }
                 )
             }
         }
@@ -304,7 +316,7 @@ fun SearchBarWithFilter(
 }
 
 @Composable
-fun OfferCard(offer: OfertaPractica, onPostularClick: () -> Unit) {
+fun OfferCard(offer: OfertaPractica, onPostularClick: () -> Unit, onInfoClick: () -> Unit) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Card(
             shape = RoundedCornerShape(24.dp),
@@ -373,7 +385,7 @@ fun OfferCard(offer: OfertaPractica, onPostularClick: () -> Unit) {
             ButtonClass(
                 modifier = Modifier.weight(1f),
                 Texto = "Más información",
-                onClick = { /* Info */ }
+                onClick = onInfoClick
             )
 
             ButtonClass2(

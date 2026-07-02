@@ -13,9 +13,11 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
@@ -47,6 +49,8 @@ import com.example.desarrolloappmobili.ui.theme.*
 import java.text.Normalizer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import com.example.desarrolloappmobili.models.OfertaPractica
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun BackgroundWrapper(content: @Composable ColumnScope.() -> Unit) {
@@ -658,3 +662,102 @@ fun OfferPlaceholderCard(title: String, onClick: (() -> Unit)? = null) {
         )
     }
 }
+
+@Composable
+fun OfertaInfoDialog(offer: OfertaPractica, onDismiss: () -> Unit) {
+    val textColor = if (isSystemInDarkTheme()) Color.White else Color.Black
+    val labelColor = Color.Gray
+    val formato = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = offer.titulo,
+                fontWeight = FontWeight.Bold,
+                fontSize = 22.sp,
+                color = textColor
+            )
+        },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()) // Permite scroll si el texto es largo
+            ) {
+                val fechainit = offer.fecha_inicio.format(formato)
+                // Ubicación
+                Text(text = "📍 Ubicación", fontWeight = FontWeight.Bold, color = textColor, fontSize = 14.sp)
+                Text(text = "${offer.comuna}, ${offer.region}", color = textColor, fontSize = 14.sp)
+
+                HorizontalDivider(color = Color.LightGray, thickness = 0.5.dp)
+
+                // Detalles clave estructurados en una pequeña cuadrícula/filas
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column {
+                        Text(text = "📁 Área", fontSize = 12.sp, color = labelColor)
+                        Text(text = offer.area, fontWeight = FontWeight.Medium, color = textColor, fontSize = 14.sp)
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(text = "💻 Modalidad", fontSize = 12.sp, color = labelColor)
+                        Text(text = offer.modalidad, fontWeight = FontWeight.Medium, color = textColor, fontSize = 14.sp)
+                    }
+                }
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column {
+                        Text(text = "⏳ Duración", fontSize = 12.sp, color = labelColor)
+                        Text(text = "${offer.duracion_dias} días", fontWeight = FontWeight.Medium, color = textColor, fontSize = 14.sp)
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(text = "👥 Cupos libres", fontSize = 12.sp, color = labelColor)
+                        Text(text = "${offer.cupos_disponibles}", fontWeight = FontWeight.Medium, color = textColor, fontSize = 14.sp)
+                    }
+                }
+
+                HorizontalDivider(color = Color.LightGray, thickness = 0.5.dp)
+
+                // Fechas
+                Text(text = "🗓️ Período", fontWeight = FontWeight.Bold, color = textColor, fontSize = 14.sp)
+                Text(text = "Desde el ${offer.fecha_inicio.format(formato)} hasta el  ${offer.fecha_fin.format(formato)}", color = textColor, fontSize = 14.sp)
+
+                HorizontalDivider(color = Color.LightGray, thickness = 0.5.dp)
+
+                // Beneficios / Pago
+                Text(text = "💰 Beneficios / Asignación", fontWeight = FontWeight.Bold, color = textColor, fontSize = 14.sp)
+                Text(text = offer.pago_o_beneficios, color = textColor, fontSize = 14.sp)
+
+                HorizontalDivider(color = Color.LightGray, thickness = 0.5.dp)
+
+                // Descripción
+                Text(text = "📝 Descripción de la Práctica", fontWeight = FontWeight.Bold, color = textColor, fontSize = 14.sp)
+                Text(text = offer.descripcion, color = textColor, fontSize = 14.sp, lineHeight = 18.sp)
+
+                HorizontalDivider(color = Color.LightGray, thickness = 0.5.dp)
+
+                // Requisitos
+                Text(text = "⚠️ Requisitos del Postulante", fontWeight = FontWeight.Bold, color = textColor, fontSize = 14.sp)
+                Text(text = offer.requisitos, color = textColor, fontSize = 14.sp, lineHeight = 18.sp)
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onDismiss,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Cerrar", fontWeight = FontWeight.Bold)
+            }
+        },
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(24.dp)
+    )
+}
+
+
+
