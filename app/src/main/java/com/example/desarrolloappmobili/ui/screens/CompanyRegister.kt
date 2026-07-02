@@ -179,21 +179,21 @@ fun CompanyRegister(onBack: () -> Unit, onRegisterSuccess: () -> Unit) {
             )
 
             Spacer(modifier = Modifier.height(16.dp))
-/*
-            Textos(modifier = Modifier, Texto = "Razon Social")
-            OutlinedTextField(
-                value = razonSocial,
-                onValueChange = { razonSocial = it },
-                modifier = Modifier.fillMaxWidth(),
-                textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Amarriloo,
-                    unfocusedBorderColor = Color.Gray,
-                    focusedTextColor = Color.White,
-                    unfocusedTextColor = Color.White
-                )
-            )
-            Spacer(modifier = Modifier.height(16.dp))*/
+            /*
+                        Textos(modifier = Modifier, Texto = "Razon Social")
+                        OutlinedTextField(
+                            value = razonSocial,
+                            onValueChange = { razonSocial = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = Amarriloo,
+                                unfocusedBorderColor = Color.Gray,
+                                focusedTextColor = Color.White,
+                                unfocusedTextColor = Color.White
+                            )
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))*/
 
             Textos(modifier = Modifier, Texto = "Enlace de Sitio Web")
             OutlinedTextField(
@@ -244,14 +244,13 @@ fun CompanyRegister(onBack: () -> Unit, onRegisterSuccess: () -> Unit) {
                 }
 
                 val nuevoEmpresa = Empresa(
-                    id_empresa = "",
-                 nombre_empresa = nombreEmpresa,
+                    nombre_empresa = nombreEmpresa,
                     rut_empresa = rutEmpresa,
-                direccion = direccion,
+                    direccion = direccion,
                     //razonSocial = razonSocial,
-                telefono = telefono,
-                correo_contacto = correoContacto,
-                rubro = rubro, sitio_web = urlFinal,
+                    telefono = telefono,
+                    correo_contacto = correoContacto,
+                    rubro = rubro, sitio_web = urlFinal,
                     contrasena = password,
                 )
 

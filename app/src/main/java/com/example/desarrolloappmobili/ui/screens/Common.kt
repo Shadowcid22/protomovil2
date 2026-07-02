@@ -51,6 +51,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.example.desarrolloappmobili.models.OfertaPractica
 import java.time.format.DateTimeFormatter
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 @Composable
 fun BackgroundWrapper(content: @Composable ColumnScope.() -> Unit) {
@@ -667,7 +669,18 @@ fun OfferPlaceholderCard(title: String, onClick: (() -> Unit)? = null) {
 fun OfertaInfoDialog(offer: OfertaPractica, onDismiss: () -> Unit) {
     val textColor = if (isSystemInDarkTheme()) Color.White else Color.Black
     val labelColor = Color.Gray
-    val formato = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+
+    // 1. Define los formatos (Asumiendo que tu base de datos devuelve "yyyy-MM-dd")
+    val formatoEntrada = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+    val formatoSalida = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()) // El formato que quieres mostrar
+
+// 2. Parsea las strings de la BD a objetos Date de forma segura
+    val fechaInicioDate = try { formatoEntrada.parse(offer.fecha_inicio) } catch (e: Exception) { null }
+    val fechaFinDate = try { formatoEntrada.parse(offer.fecha_fin) } catch (e: Exception) { null }
+
+// 3. Formatea a la estructura final
+    val fechaInicioFormateada = fechaInicioDate?.let { formatoSalida.format(it) } ?: offer.fecha_inicio
+    val fechaFinFormateada = fechaFinDate?.let { formatoSalida.format(it) } ?: offer.fecha_fin
 
 
     AlertDialog(
@@ -687,7 +700,6 @@ fun OfertaInfoDialog(offer: OfertaPractica, onDismiss: () -> Unit) {
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState()) // Permite scroll si el texto es largo
             ) {
-                val fechainit = offer.fecha_inicio.format(formato)
                 // Ubicación
                 Text(text = "📍 Ubicación", fontWeight = FontWeight.Bold, color = textColor, fontSize = 14.sp)
                 Text(text = "${offer.comuna}, ${offer.region}", color = textColor, fontSize = 14.sp)
@@ -721,7 +733,7 @@ fun OfertaInfoDialog(offer: OfertaPractica, onDismiss: () -> Unit) {
 
                 // Fechas
                 Text(text = "🗓️ Período", fontWeight = FontWeight.Bold, color = textColor, fontSize = 14.sp)
-                Text(text = "Desde el ${offer.fecha_inicio.format(formato)} hasta el  ${offer.fecha_fin.format(formato)}", color = textColor, fontSize = 14.sp)
+                Text(text = "Desde el $fechaInicioFormateada hasta el $fechaFinFormateada", color = textColor, fontSize = 14.sp)
 
                 HorizontalDivider(color = Color.LightGray, thickness = 0.5.dp)
 

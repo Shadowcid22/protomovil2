@@ -11,8 +11,7 @@ import java.net.URL
 data class  Empresa(
 
     @Contextual
-    @SerializedName("_id")
-    val id_empresa: String,
+    val id_empresa: ObjectId? = null,
     val nombre_empresa: String,
     val rut_empresa: String,
     val direccion: String,
