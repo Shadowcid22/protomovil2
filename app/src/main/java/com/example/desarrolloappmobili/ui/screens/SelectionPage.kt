@@ -21,7 +21,7 @@ fun SelectionPage(onStudentClick: () -> Unit, onCompanyClick: () -> Unit) {
         Spacer(modifier = Modifier.height(20.dp))
         
         Text(
-            text = "Prácticas Profesionales",
+            text = "Prácticas profesionales para enseñanza media",
             fontSize = 33.sp,
             fontWeight = FontWeight.Bold,
             color = Amarriloo,
