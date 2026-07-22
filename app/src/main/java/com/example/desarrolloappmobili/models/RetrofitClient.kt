@@ -5,11 +5,10 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
     /** 
-     *  ¡REVISA TU IP!:
-     *  - Si usas EMULADOR: "http://10.0.2.2:3000"
-     *  - Si usas CELULAR REAL: IP de tu Kali (ej: "http://192.168.100.4:3000")
+     *  CONFIGURACIÓN DE CONEXIÓN:
+     *  - SIN IP (Localtunnel): "https://practigo-app.loca.lt/"
      */
-    private const val BASE_URL = "http://10.20.196.9:3000"
+    private const val BASE_URL = "https://practigo-app.loca.lt/"
 
     val apiService: ApiService by lazy {
         Retrofit.Builder()
