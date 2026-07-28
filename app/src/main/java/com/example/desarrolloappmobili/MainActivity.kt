@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.desarrolloappmobili.data.InstitutionSession
 import com.example.desarrolloappmobili.data.SessionManager
 import com.example.desarrolloappmobili.data.UserSession
 import com.example.desarrolloappmobili.ui.screens.*
@@ -31,17 +32,24 @@ enum class LoginScreen {
     Selection,
     StudentLogin,
     CompanyLogin,
+    InstitutionLogin,
     StudentHome,
     CompanyHome,
+    InstitutionHome,
     StudentSettings,
     StudentNotifications,
     StudentRegister,
     CompanyRegister,
+    InstitutionRegister,
     CompanySettings,
     CompanyNotifications,
     CompanyPublishOffer,
     CompanyEditOffer,
-    CompanyViewOffers
+    CompanyViewOffers,
+    InstitutionSettings,
+    InstitutionNotifications,
+    InstitutionManageStudents,
+    InstitutionValidatePractices
 }
 
 @Composable
@@ -51,7 +59,8 @@ fun AppNavigation() {
     when (currentScreen) {
         LoginScreen.Selection -> SelectionPage(
             onStudentClick = { currentScreen = LoginScreen.StudentLogin },
-            onCompanyClick = { currentScreen = LoginScreen.CompanyLogin }
+            onCompanyClick = { currentScreen = LoginScreen.CompanyLogin },
+            onInstitutionClick = { currentScreen = LoginScreen.InstitutionLogin }
         )
         LoginScreen.StudentLogin -> StudentLoginPage(
             onBack = { currentScreen = LoginScreen.Selection },
@@ -70,6 +79,42 @@ fun AppNavigation() {
         LoginScreen.CompanyRegister -> CompanyRegister(
             onBack = { currentScreen = LoginScreen.CompanyLogin },
             onRegisterSuccess = { currentScreen = LoginScreen.CompanyLogin }
+        )
+        LoginScreen.InstitutionLogin -> InstitutionLoginPage(
+            onBack = { currentScreen = LoginScreen.Selection },
+            onLoginsuccess = { currentScreen = LoginScreen.InstitutionHome }
+            ,onRegisterClick = { currentScreen = LoginScreen.InstitutionRegister }
+        )
+        LoginScreen.InstitutionRegister -> InstitutionRegister(
+            onBack = { currentScreen = LoginScreen.InstitutionLogin },
+            onRegisterSuccess = { currentScreen = LoginScreen.InstitutionLogin }
+        )
+
+        LoginScreen.InstitutionHome -> InstitutionHomePage(
+            onLogout = { 
+                InstitutionSession.cerrarSesion()
+                currentScreen = LoginScreen.Selection 
+            },
+            onSettingsClick = { currentScreen = LoginScreen.InstitutionSettings },
+            onNotificationsClick = { currentScreen = LoginScreen.InstitutionNotifications },
+            onManageStudentsClick = { currentScreen = LoginScreen.InstitutionManageStudents },
+            onValidatePracticesClick = { currentScreen = LoginScreen.InstitutionValidatePractices }
+        )
+
+        LoginScreen.InstitutionSettings -> InstitutionSettingsPage(
+            onBack = { currentScreen = LoginScreen.InstitutionHome }
+        )
+
+        LoginScreen.InstitutionNotifications -> InstitutionNotificationsPage(
+            onBack = { currentScreen = LoginScreen.InstitutionHome }
+        )
+
+        LoginScreen.InstitutionManageStudents -> InstitutionManageStudentsPage(
+            onBack = { currentScreen = LoginScreen.InstitutionHome }
+        )
+
+        LoginScreen.InstitutionValidatePractices -> InstitutionValidatePracticesPage(
+            onBack = { currentScreen = LoginScreen.InstitutionHome }
         )
 
         LoginScreen.StudentHome -> StudentHomePage(

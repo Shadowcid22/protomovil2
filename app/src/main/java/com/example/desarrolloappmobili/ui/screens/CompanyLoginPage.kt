@@ -114,13 +114,8 @@ fun CompanyLoginPage(onBack: () -> Unit, onLoginsuccess: () -> Unit, onRegisterC
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text(
-                "Regístrarse",
-                color = Amarriloo,
-                fontSize = 12.sp,
-                textDecoration = TextDecoration.Underline,
-                modifier = Modifier.clickable { onRegisterClick() }
-            )
+            Text("¿Has olvidado la contraseña?", color = Amarriloo, fontSize = 12.sp, textDecoration = TextDecoration.Underline, modifier = Modifier.clickable { })
+            Text("¿No estás registrado? Crea una cuenta", color = Amarriloo, fontSize = 12.sp, textDecoration = TextDecoration.Underline, modifier = Modifier.clickable { onRegisterClick() })
 
             Spacer(modifier = Modifier.height(32.dp))
 

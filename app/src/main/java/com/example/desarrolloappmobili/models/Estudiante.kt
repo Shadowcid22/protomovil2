@@ -1,22 +1,21 @@
 package com.example.desarrolloappmobili.models
 
 import com.google.gson.annotations.SerializedName
-import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
-import org.bson.types.ObjectId
 
 @Serializable
 data class Estudiante(
-    @Contextual
-    val idEstudiante: ObjectId? = null,
+    @SerializedName("_id") val id_estudiante: String? = null,
     val nombre: String,
     val apellido: String,
-    val correo: String,
+    val correo: String, // Aunque no esté en tu esquema actual, es necesario para el login
     val telefono: String,
     val rut: String,
-    val colegio: String,
     val especialidad: String,
     val contrasena: String,
+    val id_institucion: String? = null,
+    val origen_registro: String = "AutoRegistro",
+    val estado: String = "activo"
 )
 
 data class LoginRequest(
@@ -34,5 +33,6 @@ data class UsuarioData(
     val nombre: String,
     val correo: String,
     val rut: String,
-    val especialidad: String? = null
+    val especialidad: String? = null,
+    val id_institucion: String? = null
 )

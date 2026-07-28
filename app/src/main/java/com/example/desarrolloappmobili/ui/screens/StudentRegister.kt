@@ -175,18 +175,9 @@ fun StudentRegister(onBack: () -> Unit, onRegisterSuccess: () -> Unit) {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text("Especialidad", fontWeight = FontWeight.Bold, color = Amarriloo)
-            OutlinedTextField(
-                value = especialidad,
-                onValueChange = { especialidad = it },
-                modifier = Modifier.fillMaxWidth(),
-                textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Amarriloo,
-                    unfocusedBorderColor = Color.Gray,
-                    focusedTextColor = Color.White,
-                    unfocusedTextColor = Color.White
-                )
+            DropdownEspecialidades(
+                seleccionada = especialidad,
+                onSeleccion = { especialidad = it }
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -241,9 +232,11 @@ fun StudentRegister(onBack: () -> Unit, onRegisterSuccess: () -> Unit) {
                     correo = correo,
                     telefono = telefono,
                     rut = rut,
-                    colegio = colegio,
                     especialidad = especialidad,
-                    contrasena = password
+                    contrasena = password,
+                    id_institucion = null, // Se asigna automáticamente si es AutoRegistro
+                    origen_registro = "AutoRegistro",
+                    estado = "activo"
                 )
 
                 scope.launch(Dispatchers.IO) {

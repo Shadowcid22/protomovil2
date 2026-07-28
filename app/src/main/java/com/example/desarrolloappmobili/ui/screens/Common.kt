@@ -583,11 +583,18 @@ fun DropdownModalidad(
             value = opcionSeleccionada.replaceFirstChar { it.uppercase() },
             onValueChange = {},
             readOnly = true, // Bloqueamos el teclado para que no puedan escribir
-            label = { Text("Modalidad de la Práctica") },
+            label = { Text("Modalidad de la Práctica", color = Amarriloo) },
             trailingIcon = {
                 ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandido)
             },
-            colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Amarriloo,
+                unfocusedBorderColor = Color.Gray,
+                focusedTextColor = Color.White,
+                unfocusedTextColor = Color.White,
+                focusedLabelColor = Amarriloo,
+                unfocusedLabelColor = Color.Gray
+            ),
             modifier = Modifier
                 .menuAnchor() // Necesario en Material 3 para anclar el menú al campo
                 .fillMaxWidth()
@@ -596,15 +603,104 @@ fun DropdownModalidad(
         // Las opciones que se despliegan
         ExposedDropdownMenu(
             expanded = expandido,
-            onDismissRequest = { expandido = false }
+            onDismissRequest = { expandido = false },
+            modifier = Modifier.background(Color.White)
         ) {
             opciones.forEach { opcion ->
                 DropdownMenuItem(
-                    text = { Text(opcion.replaceFirstChar { it.uppercase() }) },
+                    text = { Text(opcion.replaceFirstChar { it.uppercase() }, color = Color.Black) },
                     onClick = {
                         // Cuando hacen clic, enviamos la palabra en minúscula a tu variable principal
                         onOpcionSeleccionada(opcion)
                         expandido = false // Cerramos el menú
+                    }
+                )
+            }
+        }
+    }
+}
+
+val EspecialidadesTecnicas = listOf(
+    "Administración mención Logística",
+    "Administración mención Recursos Humanos",
+    "Contabilidad",
+    "Asistencia en Geología",
+    "Explotación Minera",
+    "Metalurgia Extractiva",
+    "Montaje Industrial",
+    "Mantenimiento Electromecánico",
+    "Mecánica Automotriz",
+    "Mecánica Industrial",
+    "Mecánica de Mantención de Aeronaves",
+    "Refrigeración y Climatización",
+    "Construcción",
+    "Edificación",
+    "Instalaciones Sanitarias",
+    "Obras Viales y de Infraestructura",
+    "Electricidad",
+    "Electrónica",
+    "Telecomunicaciones",
+    "Conectividad y Redes",
+    "Programación",
+    "Gráfica",
+    "Dibujo Técnico",
+    "Atención de Párvulos",
+    "Atención de Enfermería",
+    "Atención de Adultos Mayores",
+    "Servicios de Hotelería",
+    "Servicios de Turismo",
+    "Gastronomía mención Cocina",
+    "Gastronomía mención Pastelería",
+    "Agropecuaria",
+    "Acuicultura",
+    "Operación Portuaria",
+    "Pesquería",
+    "Química Industrial",
+    "Celulosa y Papel",
+    "Mueblería y Terminaciones de Madera"
+).sorted()
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DropdownEspecialidades(
+    seleccionada: String,
+    onSeleccion: (String) -> Unit
+) {
+    var expandido by remember { mutableStateOf(false) }
+
+    ExposedDropdownMenuBox(
+        expanded = expandido,
+        onExpandedChange = { expandido = !expandido }
+    ) {
+        OutlinedTextField(
+            value = seleccionada,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text("Especialidad", color = Amarriloo) },
+            placeholder = { Text("Seleccione su especialidad", color = Color.Gray) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandido) },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Amarriloo,
+                unfocusedBorderColor = Color.Gray,
+                focusedTextColor = Color.White,
+                unfocusedTextColor = Color.White,
+                focusedLabelColor = Amarriloo,
+                unfocusedLabelColor = Color.Gray
+            ),
+            modifier = Modifier.menuAnchor().fillMaxWidth()
+        )
+
+        ExposedDropdownMenu(
+            expanded = expandido,
+            onDismissRequest = { expandido = false },
+            modifier = Modifier.background(Color.White).heightIn(max = 300.dp)
+        ) {
+            EspecialidadesTecnicas.forEach { esp ->
+                DropdownMenuItem(
+                    text = { Text(esp, color = Color.Black) },
+                    onClick = {
+                        onSeleccion(esp)
+                        expandido = false
                     }
                 )
             }

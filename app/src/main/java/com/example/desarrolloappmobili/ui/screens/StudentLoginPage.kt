@@ -33,24 +33,6 @@ fun StudentLoginPage(onBack: () -> Unit, onLoginSuccess: () -> Unit, onRegisterC
     var correo by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var mensajeError by remember { mutableStateOf("") }
-    var showAgeWarning by remember { mutableStateOf(true) }
-
-    if (showAgeWarning) {
-        val textColor = if (isSystemInDarkTheme()) Color.White else Color.Black
-        AlertDialog(
-            onDismissRequest = { showAgeWarning = false },
-            containerColor = MaterialTheme.colorScheme.surface,
-            title = { Text(text = "Aviso de Edad", fontWeight = FontWeight.Bold, color = textColor) },
-            text = { Text(text = "Para utilizar esta aplicación y postular a prácticas, debe ser mayor de edad", color = textColor) },
-            confirmButton = {
-                Button(
-                    onClick = { showAgeWarning = false },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                    shape = RoundedCornerShape(12.dp)
-                ) { Text("Entendido", fontWeight = FontWeight.Bold, color = textColor) }
-            }
-        )
-    }
 
     BackgroundWrapper {
         Box(modifier = Modifier.fillMaxWidth().padding(top = 40.dp, start = 16.dp)) {
@@ -102,8 +84,8 @@ fun StudentLoginPage(onBack: () -> Unit, onLoginSuccess: () -> Unit, onRegisterC
             }
 
             Spacer(modifier = Modifier.height(8.dp))
-            //Text("¿Has olvidado la contraseña?", color = Amarriloo, fontSize = 12.sp, textDecoration = TextDecoration.Underline, modifier = Modifier.clickable { })
-            Text("Registrarse", color = Amarriloo, fontSize = 12.sp, textDecoration = TextDecoration.Underline, modifier = Modifier.clickable { onRegisterClick() })
+            Text("¿Has olvidado la contraseña?", color = Amarriloo, fontSize = 12.sp, textDecoration = TextDecoration.Underline, modifier = Modifier.clickable { })
+            Text("¿No estás registrado? Crea una cuenta", color = Amarriloo, fontSize = 12.sp, textDecoration = TextDecoration.Underline, modifier = Modifier.clickable { onRegisterClick() })
 
             Spacer(modifier = Modifier.height(32.dp))
 

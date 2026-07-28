@@ -8,7 +8,7 @@ interface ApiService {
 
     // --- ESTUDIANTE ---
     @POST("api/estudiantes")
-    suspend fun registrarEstudiante(@Body estudiante: Estudiante): Response<RegisterResponse>
+    suspend fun registrarEstudiante(@Body estudiante: Estudiante): Response<ResponseBody>
 
     @POST("api/estudiantes/login")
     suspend fun loginEstudiante(@Body credentials: LoginRequest): Response<LoginResponse>
@@ -23,6 +23,23 @@ interface ApiService {
     suspend fun getPostulacionesPorEstudiante(
         @Path("id_estudiante") idEstudiante: String
     ): Response<List<Postulacion>>
+
+    @PUT("api/estudiantes/{id}")
+    suspend fun updateEstudiante(
+        @Path("id") id: String,
+        @Body estudiante: Estudiante
+    ): Response<ResponseBody>
+
+    @DELETE("api/estudiantes/{id}")
+    suspend fun deleteEstudiante(
+        @Path("id") id: String
+    ): Response<ResponseBody>
+
+    @GET("api/estudiantes/institucion/{id_institucion}")
+    suspend fun getEstudiantesPorInstitucion(
+        @Path("id_institucion") idInstitucion: String
+    ): Response<List<Estudiante>>
+
 
     // --- EMPRESA ---
     @POST("api/empresas")
@@ -53,6 +70,19 @@ interface ApiService {
     @GET("api/postulaciones/empresa/{id_empresa}")
     suspend fun getPostulacionesPorEmpresa(
         @Path("id_empresa") idEmpresa: String
+    ): Response<List<Postulacion>>
+
+
+    // --- INSTITUCIÓN ---
+    @POST("api/instituciones")
+    suspend fun registrarInstitucion(@Body institucion: Institucion): Response<ResponseBody>
+
+    @POST("api/instituciones/login")
+    suspend fun loginInstitucion(@Body credentials: LoginInstitucionRequest): Response<LoginInstitucionResponse>
+
+    @GET("api/postulaciones/institucion/{id_institucion}")
+    suspend fun getPostulacionesPorInstitucion(
+        @Path("id_institucion") idInstitucion: String
     ): Response<List<Postulacion>>
 }
 

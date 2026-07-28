@@ -32,6 +32,24 @@ object UserSession {
     }
 }
 
+object InstitutionSession {
+    var idInstitucion: String? = null
+    var nombreInstitucion: String? = null
+    var rutInstitucion: String? = null
+
+    fun guardarSesion(id: String, nombre: String, rut: String) {
+        idInstitucion = id
+        nombreInstitucion = nombre
+        rutInstitucion = rut
+    }
+
+    fun cerrarSesion() {
+        idInstitucion = null
+        nombreInstitucion = null
+        rutInstitucion = null
+    }
+}
+
 object SessionManager {
     var idEstudiante: String? = null
     var nombreEstudiante: String? = null
