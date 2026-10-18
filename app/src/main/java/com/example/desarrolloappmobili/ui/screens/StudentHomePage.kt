@@ -8,6 +8,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -26,10 +29,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.desarrolloappmobili.R
+import com.example.desarrolloappmobili.data.LocationData
 import com.example.desarrolloappmobili.data.SessionManager
 import com.example.desarrolloappmobili.models.OfertaPractica
 import com.example.desarrolloappmobili.models.Postulacion
@@ -57,6 +62,11 @@ fun StudentHomePage(
     var showInfoDialog by remember { mutableStateOf(false) }
     var selectedOfferForInfo by remember { mutableStateOf<OfertaPractica?>(null) }
 
+    // Estados de Filtro Aplicados
+    var appliedSpecialties by remember { mutableStateOf(setOf<String>()) }
+    var appliedRegion by remember { mutableStateOf("") }
+    var appliedCommune by remember { mutableStateOf("") }
+
     val offers = viewModel.ofertasPractica
 
     BackgroundWrapper {
@@ -77,41 +87,99 @@ fun StudentHomePage(
                 SearchBarWithFilter(
                     query = searchQuery,
                     onQueryChange = { searchQuery = it },
-                    onFilterClick = { showFilter = !showFilter }
+                    onFilterClick = { showFilter = true }
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
+
+                // Chips de filtros activos
+                if (appliedSpecialties.isNotEmpty() || appliedRegion.isNotEmpty() || appliedCommune.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (appliedRegion.isNotEmpty()) {
+                            FilterChip(
+                                selected = true,
+                                onClick = { appliedRegion = ""; appliedCommune = "" },
+                                label = { Text(appliedRegion, fontSize = 10.sp) },
+                                trailingIcon = { Icon(Icons.Default.Close, null, Modifier.size(16.dp)) }
+                            )
+                        }
+                        if (appliedCommune.isNotEmpty()) {
+                            FilterChip(
+                                selected = true,
+                                onClick = { appliedCommune = "" },
+                                label = { Text(appliedCommune, fontSize = 10.sp) },
+                                trailingIcon = { Icon(Icons.Default.Close, null, Modifier.size(16.dp)) }
+                            )
+                        }
+                        appliedSpecialties.forEach { spec ->
+                            FilterChip(
+                                selected = true,
+                                onClick = { appliedSpecialties = appliedSpecialties - spec },
+                                label = { Text(spec, fontSize = 10.sp) },
+                                trailingIcon = { Icon(Icons.Default.Close, null, Modifier.size(16.dp)) }
+                            )
+                        }
+                    }
+                }
 
                 if (offers.isEmpty()) {
                     Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(color = Amarriloo)
                     }
                 } else {
-                    LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        val filteredOffers = offers.filter { it.titulo.contains(searchQuery, ignoreCase = true) }
+                    val filteredOffers = offers.filter { offer ->
+                        val matchQuery = offer.titulo.contains(searchQuery, ignoreCase = true) ||
+                                       offer.area.contains(searchQuery, ignoreCase = true)
+                        val matchSpec = appliedSpecialties.isEmpty() || offer.area in appliedSpecialties
+                        val matchRegion = appliedRegion.isEmpty() || offer.region.equals(appliedRegion, ignoreCase = true)
+                        val matchCommune = appliedCommune.isEmpty() || offer.comuna.equals(appliedCommune, ignoreCase = true)
+                        
+                        matchQuery && matchSpec && matchRegion && matchCommune
+                    }
 
-                        items(filteredOffers) { offer ->
-                            OfferCard(
-                                offer = offer,
-                                onPostularClick = {
-                                    selectedOffer = offer
-                                    showQuestionsDialog = true
-                                },
-                                onInfoClick = {
-                                    selectedOfferForInfo = offer
-                                    showInfoDialog = true
-                                }
-                            )
+                    if (filteredOffers.isEmpty()) {
+                        Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                            Text("No hay resultados para tu búsqueda.", color = Color.White)
+                        }
+                    } else {
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            items(filteredOffers) { offer ->
+                                OfferCard(
+                                    offer = offer,
+                                    onPostularClick = {
+                                        selectedOffer = offer
+                                        showQuestionsDialog = true
+                                    },
+                                    onInfoClick = {
+                                        selectedOfferForInfo = offer
+                                        showInfoDialog = true
+                                    }
+                                )
+                            }
                         }
                     }
                 }
             }
 
             if (showFilter) {
-                FilterOverlay(onDismiss = { showFilter = false })
+                FilterOverlay(
+                    initialSpecialties = appliedSpecialties,
+                    initialRegion = appliedRegion,
+                    initialCommune = appliedCommune,
+                    onDismiss = { showFilter = false },
+                    onApply = { specs, reg, com ->
+                        appliedSpecialties = specs
+                        appliedRegion = reg
+                        appliedCommune = com
+                        showFilter = false
+                    }
+                )
             }
 
             if (showQuestionsDialog && selectedOffer != null) {
@@ -337,21 +405,24 @@ fun SearchBarWithFilter(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth()
     ) {
-        IconButton(onClick = { /* Go Back */ }) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Amarriloo)
-        }
-
         OutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
-            placeholder = { Text("Buscar..") },
+            placeholder = { Text("Buscar..", color = Color.Gray) },
             modifier = Modifier
                 .weight(1f)
                 .height(56.dp)
                 .background(Color.White, RoundedCornerShape(8.dp)),
             trailingIcon = {
-                Icon(Icons.Default.Search, contentDescription = null)
+                Icon(Icons.Default.Search, contentDescription = null, tint = Color.Black)
             },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = Color.Black,
+                unfocusedTextColor = Color.Black,
+                focusedBorderColor = Color.Transparent,
+                unfocusedBorderColor = Color.Transparent,
+                disabledBorderColor = Color.Transparent
+            ),
             shape = RoundedCornerShape(8.dp)
         )
 
@@ -452,49 +523,192 @@ fun OfferCard(offer: OfertaPractica, onPostularClick: () -> Unit, onInfoClick: (
 }
 
 @Composable
-fun FilterOverlay(onDismiss: () -> Unit) {
+fun FilterOverlay(
+    initialSpecialties: Set<String>,
+    initialRegion: String,
+    initialCommune: String,
+    onDismiss: () -> Unit,
+    onApply: (Set<String>, String, String) -> Unit
+) {
+    var tempSpecialties by remember { mutableStateOf(initialSpecialties) }
+    var tempRegion by remember { mutableStateOf(initialRegion) }
+    var tempCommune by remember { mutableStateOf(initialCommune) }
+
+    var states by remember { mutableStateOf<List<String>>(emptyList()) }
+    var cities by remember { mutableStateOf<List<String>>(emptyList()) }
+    var isLoadingStates by remember { mutableStateOf(false) }
+    var isLoadingCities by remember { mutableStateOf(false) }
+
+    var showStateDialog by remember { mutableStateOf(false) }
+    var showCityDialog by remember { mutableStateOf(false) }
+    var locationSearchQuery by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        isLoadingStates = true
+        states = LocationData.getStatesByCountry("Chile")
+        isLoadingStates = false
+    }
+
+    LaunchedEffect(tempRegion) {
+        if (tempRegion.isNotEmpty()) {
+            isLoadingCities = true
+            cities = LocationData.getCitiesByState("Chile", tempRegion)
+            isLoadingCities = false
+        } else {
+            cities = emptyList()
+            tempCommune = ""
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .clickable { onDismiss() }
-            .background(Color.Black.copy(alpha = 0.3f)),
-        contentAlignment = Alignment.TopEnd
+            .background(Color.Black.copy(alpha = 0.5f)),
+        contentAlignment = Alignment.Center
     ) {
         Card(
             modifier = Modifier
-                .padding(top = 120.dp, end = 16.dp)
-                .width(300.dp)
+                .padding(32.dp)
+                .fillMaxWidth()
                 .clickable(enabled = false) { },
-            shape = RoundedCornerShape(8.dp),
-            border = BorderStroke(1.dp, Color.Black),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E))
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text("Filtro", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Column(
+                modifier = Modifier
+                    .padding(24.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Filtros", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                    IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, null, tint = Color.White) }
+                }
+
                 Spacer(modifier = Modifier.height(16.dp))
 
-                val categories = listOf(
-                    "Gastronomía", "Programación", "Electricidad", "Construcción",
-                    "Forestal", "Electrónica", "Telecomunicaciones", "Minería",
-                    "Química industrial", "Gráfica", "Contabilidad", "Enfermería"
+                // Selector de Ubicación
+                Text("Ubicación", color = Amarriloo, fontWeight = FontWeight.Bold)
+                
+                LocationSelectorField(
+                    label = "Región",
+                    value = if (isLoadingStates) "Cargando..." else if (tempRegion.isEmpty()) "Seleccionar Región" else tempRegion,
+                    isLoading = isLoadingStates,
+                    isEnabled = true,
+                    onClick = {
+                        locationSearchQuery = ""
+                        showStateDialog = true
+                    }
                 )
 
-                Column {
-                    categories.chunked(2).forEach { rowItems ->
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            rowItems.forEach { item ->
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Checkbox(checked = false, onCheckedChange = {})
-                                    Text(item, fontSize = 11.sp)
-                                }
-                            }
+                LocationSelectorField(
+                    label = "Comuna",
+                    value = if (isLoadingCities) "Cargando..." else if (tempCommune.isEmpty()) "Todas las comunas" else tempCommune,
+                    isLoading = isLoadingCities,
+                    isEnabled = tempRegion.isNotEmpty(),
+                    onClick = {
+                        locationSearchQuery = ""
+                        showCityDialog = true
+                    }
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Text("Áreas de interés", color = Amarriloo, fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.height(8.dp))
+
+                val categories = sectors // Reutilizamos la lista de sectores
+
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    modifier = Modifier.height(200.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(categories) { category ->
+                        val isSelected = category in tempSpecialties
+                        Surface(
+                            modifier = Modifier.clickable {
+                                tempSpecialties = if (isSelected) tempSpecialties - category else tempSpecialties + category
+                            },
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (isSelected) Amarriloo else Color.White.copy(alpha = 0.1f),
+                            border = BorderStroke(1.dp, if (isSelected) Amarriloo else Color.Gray)
+                        ) {
+                            Text(
+                                text = category,
+                                modifier = Modifier.padding(8.dp),
+                                fontSize = 11.sp,
+                                color = if (isSelected) Color.Black else Color.White,
+                                textAlign = TextAlign.Center
+                            )
                         }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    TextButton(
+                        onClick = {
+                            tempSpecialties = emptySet()
+                            tempRegion = ""
+                            tempCommune = ""
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Limpiar", color = Color.White)
+                    }
+
+                    Button(
+                        onClick = { onApply(tempSpecialties, tempRegion, tempCommune) },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = Amarriloo),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Aplicar", color = Color.Black, fontWeight = FontWeight.Bold)
                     }
                 }
             }
         }
     }
+
+    if (showStateDialog) {
+        LocationSearchDialog(
+            title = "Seleccionar Región",
+            list = states,
+            query = locationSearchQuery,
+            onQueryChange = { locationSearchQuery = it },
+            onSelect = { tempRegion = it; showStateDialog = false },
+            onDismiss = { showStateDialog = false }
+        )
+    }
+
+    if (showCityDialog) {
+        LocationSearchDialog(
+            title = "Seleccionar Comuna",
+            list = cities,
+            query = locationSearchQuery,
+            onQueryChange = { locationSearchQuery = it },
+            onSelect = { tempCommune = it; showCityDialog = false },
+            onDismiss = { showCityDialog = false }
+        )
+    }
 }
+
+val sectors = listOf(
+    "Gastronomía", "Programación", "Electricidad", "Construcción",
+    "Forestal", "Electrónica", "Telecomunicaciones", "Minería",
+    "Química industrial", "Gráfica", "Contabilidad", "Enfermería"
+)
+
 
 @Composable
 fun SuccessPostulationDialog(onDismiss: () -> Unit) {
@@ -537,7 +751,7 @@ fun SuccessPostulationDialog(onDismiss: () -> Unit) {
             Text(
                 text = "Pronto recibirás noticias sobre tu postulación, recuerda estar atento a tu correo.",
                 fontSize = 16.sp,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                textAlign = TextAlign.Center,
                 color = if (isSystemInDarkTheme()) Color.White else Color.Black
             )
         },

@@ -129,24 +129,47 @@ fun StudentNotificationsPage(onBack: () -> Unit) {
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(postulaciones) { post ->
-                        val stages = listOf("Enviada", "En revisión", "Finalizada")
-                        val currentStage = when(post.estado) {
-                            "pendiente" -> 0
-                            "aceptada", "rechazada" -> 2
-                            else -> 1
+                        val stages = listOf("Enviada", "Validación", "Selección", "Entrevista", "Resultado")
+                        
+                        val currentStage = when(post.estado.lowercase()) {
+                            "pendiente" -> 1
+                            "en selección" -> 2
+                            "entrevista" -> 3
+                            "aceptada", "rechazada" -> 4
+                            else -> 0
+                        }
+
+                        val titleText = when(post.estado.lowercase()) {
+                            "aceptada" -> "¡PRÁCTICA ASIGNADA!"
+                            "rechazada" -> "POSTULACIÓN RECHAZADA"
+                            else -> "ESTADO: ${post.estado.uppercase()}"
+                        }
+
+                        val supportText = when(post.estado.lowercase()) {
+                            "aceptada" -> "Felicidades, tu práctica ha sido asignada correctamente."
+                            "rechazada" -> "Lo sentimos, no has sido seleccionado. Debes buscar y postular a una nueva oferta."
+                            else -> "Tu solicitud para la práctica #${post.id_practica.takeLast(4)} está en proceso."
                         }
                         
                         NotificationCard(
-                            containerColor = if (post.estado == "aceptada") Color(0xFFC8E6C9) else Amarriloo,
+                            containerColor = when(post.estado.lowercase()) {
+                                "aceptada" -> Color(0xFFC8E6C9)
+                                "rechazada" -> Color(0xFFFFCDD2)
+                                else -> Amarriloo
+                            },
                             icon = {
                                 Icon(
-                                    imageVector = if (post.estado == "aceptada") Icons.Default.Check else Icons.Default.Notifications,
+                                    imageVector = when(post.estado.lowercase()) {
+                                        "aceptada" -> Icons.Default.Check
+                                        "rechazada" -> Icons.Default.Info
+                                        else -> Icons.Default.Notifications
+                                    },
                                     contentDescription = null,
                                     tint = Color.Black
                                 )
                             },
-                            title = "Postulación: ${post.estado.uppercase()}",
-                            text = "Tu solicitud para la práctica #${post.id_practica.takeLast(4)} ha sido actualizada.",
+                            title = titleText,
+                            text = supportText,
                             currentStage = currentStage,
                             stages = stages,
                             isAccepted = if (post.estado == "aceptada") true else if (post.estado == "rechazada") false else null

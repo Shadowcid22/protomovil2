@@ -10,7 +10,7 @@ object RetrofitClient {
      *  CONFIGURACIÓN DE CONEXIÓN:
      *  Cambia esta URL cada vez que inicies un nuevo túnel
      */
-    private const val BASE_URL = "https://terrible-dragon-60.loca.lt/"
+    private const val BASE_URL = "https://practigo-app.loca.lt/"
 
     private val okHttpClient = OkHttpClient.Builder()
         .connectTimeout(60, TimeUnit.SECONDS)

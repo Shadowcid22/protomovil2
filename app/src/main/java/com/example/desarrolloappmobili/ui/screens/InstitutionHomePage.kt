@@ -75,11 +75,6 @@ fun InstitutionHomePage(
                         onClick = onValidatePracticesClick,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    ButtonClass(
-                        Texto = "Convenios Activos",
-                        onClick = { /* TODO: Lógica convenios */ },
-                        modifier = Modifier.fillMaxWidth()
-                    )
                 }
             }
 

@@ -38,6 +38,7 @@ fun InstitutionManageStudentsPage(onBack: () -> Unit) {
     var isLoading by remember { mutableStateOf(true) }
     var showAddDialog by remember { mutableStateOf(false) }
     var studentToEdit by remember { mutableStateOf<Estudiante?>(null) }
+    var studentToDelete by remember { mutableStateOf<Estudiante?>(null) }
     var mensajeErrorGlobal by remember { mutableStateOf("") }
     var isSaving by remember { mutableStateOf(false) }
 
@@ -112,15 +113,7 @@ fun InstitutionManageStudentsPage(onBack: () -> Unit) {
                     StudentCard(
                         student = student,
                         onEdit = { studentToEdit = student },
-                        onDelete = {
-                            scope.launch(Dispatchers.IO) {
-                                student.id_estudiante?.let { id ->
-                                    val response = RetrofitClient.apiService.deleteEstudiante(id)
-                                    if (response.isSuccessful) refreshStudents()
-                                    else withContext(Dispatchers.Main) { mensajeErrorGlobal = "No se pudo eliminar el alumno" }
-                                }
-                            }
-                        }
+                        onDelete = { studentToDelete = student }
                     )
                 }
             }
@@ -183,6 +176,38 @@ fun InstitutionManageStudentsPage(onBack: () -> Unit) {
                     }
                 }
             }
+        )
+    }
+
+    if (studentToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { studentToDelete = null },
+            title = { Text("Confirmar eliminación", color = Color.White) },
+            text = { Text("¿Estás seguro de que deseas eliminar a ${studentToDelete?.nombre} ${studentToDelete?.apellido}?", color = Color.White) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val student = studentToDelete
+                        studentToDelete = null
+                        scope.launch(Dispatchers.IO) {
+                            student?.id_estudiante?.let { id ->
+                                val response = RetrofitClient.apiService.deleteEstudiante(id)
+                                if (response.isSuccessful) refreshStudents()
+                                else withContext(Dispatchers.Main) { mensajeErrorGlobal = "No se pudo eliminar el alumno" }
+                            }
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                ) {
+                    Text("Eliminar", color = Color.White)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { studentToDelete = null }) {
+                    Text("Cancelar", color = Color.White)
+                }
+            },
+            containerColor = Color(0xFF1C1C1E)
         )
     }
 }
